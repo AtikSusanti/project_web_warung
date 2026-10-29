@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Garam Halus 250g</title>
+  <desc id="desc">Ilustrasi kemasan garam biru muda dengan butiran garam halus.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="pack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9edf2"/>
+      <stop offset=".55" stop-color="#f4fbfc"/>
+      <stop offset="1" stop-color="#c7e2e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="506" cy="84" r="92" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="88" cy="374" r="114" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="120" cy="108" r="7" fill="#b9cdb4" opacity=".7"/>
+  <ellipse cx="300" cy="385" rx="130" ry="21" fill="#8fa389" opacity=".24"/>
+  <path d="M224 144 Q224 121 249 116 H351 Q376 121 376 144 L389 339 Q392 368 360 368 H240 Q208 368 211 339 Z" fill="url(#pack)" stroke="#96bdc7" stroke-width="4"/>
+  <path d="M230 144 Q300 122 370 144" fill="none" stroke="#a8cbd3" stroke-width="4"/>
+  <path d="M219 162 Q300 183 381 162" fill="none" stroke="#a8cbd3" stroke-width="3" opacity=".8"/>
+  <rect x="241" y="196" width="118" height="106" rx="15" fill="#5b8e9e"/>
+  <text x="300" y="227" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">GARAM</text>
+  <text x="300" y="251" text-anchor="middle" fill="#e3f3f7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">HALUS</text>
+  <path d="M258 269 Q300 278 342 269" fill="none" stroke="#add5df" stroke-width="3" stroke-linecap="round"/>
+  <text x="300" y="292" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">250 g</text>
+  <g fill="#ffffff" stroke="#b9d3d9" stroke-width="1.2">
+    <circle cx="196" cy="366" r="4"/>
+    <circle cx="211" cy="377" r="3"/>
+    <circle cx="398" cy="369" r="4"/>
+    <circle cx="384" cy="381" r="3"/>
+    <circle cx="413" cy="380" r="2.5"/>
+    <circle cx="230" cy="383" r="2.5"/>
+  </g>
+  <g fill="#eaf6f8" opacity=".9">
+    <circle cx="428" cy="202" r="4"/>
+    <circle cx="444" cy="220" r="3"/>
+    <circle cx="163" cy="240" r="4"/>
+  </g>
+</svg>

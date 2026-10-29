@@ -1,3 +1,7 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
 type ProductImageProps = {
   src: string | null;
   alt: string;
@@ -6,58 +10,67 @@ type ProductImageProps = {
   sku?: string;
 };
 
-function getCategoryEmoji(category?: string): string {
-  const cat = category?.toLowerCase() ?? '';
-  if (cat.includes('sembako') || cat.includes('beras') || cat.includes('nasi') || cat.includes('gandum')) return '🌾';
-  if (cat.includes('minum') || cat.includes('teh') || cat.includes('kopi') || cat.includes('air')) return '☕';
-  if (cat.includes('snack') || cat.includes('kue') || cat.includes('cokelat') || cat.includes('biskuit') || cat.includes('oreo') || cat.includes('chitato') || cat.includes('indomie')) return '🍪';
-  if (cat.includes('rumah') || cat.includes('dapur') || cat.includes('cuci') || cat.includes('sabun') || cat.includes('deterjen') || cat.includes('tisu')) return '🧴';
-  if (cat.includes('obat') || cat.includes('alkes') || cat.includes('kesehatan') || cat.includes('nyamuk')) return '💊';
-  if (cat.includes('sayur') || cat.includes('buah') || cat.includes('sayuran') || cat.includes('buah-buahan')) return '🥦';
-  if (cat.includes('daging') || cat.includes('ikan') || cat.includes('ayam') || cat.includes('daging')) return '🥩';
-  if (cat.includes('telur') || cat.includes('susu') || cat.includes('keju') || cat.includes('yogurt')) return '🥚';
-  return '📦';
+function getLocalImageUrls(sku?: string): string[] {
+  const normalizedSku = sku?.trim();
+  if (!normalizedSku) return [];
+  return [`/images/products/${normalizedSku}.webp`, `/images/products/${normalizedSku}.svg`];
 }
 
-function getLocalImageUrl(sku?: string): string | null {
-  if (!sku) return null;
-  return `/images/products/${sku}.webp`;
-}
+export default function ProductImage({ src, alt, className = '', sku }: ProductImageProps) {
+  const sources = useMemo(() => {
+    const candidates = [src?.trim(), ...getLocalImageUrls(sku)].filter((value): value is string =>
+      Boolean(value),
+    );
+    return Array.from(new Set(candidates));
+  }, [src, sku]);
 
-export default function ProductImage({ src, alt, className = '', category, sku }: ProductImageProps) {
-  // Priority 1: imageUrl from API (if provided)
-  if (src) {
-    return <img src={src} alt={alt} className={`object-cover ${className}`} />;
-  }
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const activeSource = sources.find((source) => !failedSources.includes(source));
 
-  // Priority 2: Local product image by SKU
-  const localUrl = getLocalImageUrl(sku);
-  if (localUrl) {
+  if (!activeSource) {
     return (
-      <img
-        src={localUrl}
-        alt={alt}
-        className={`object-cover ${className}`}
-        onError={(e) => {
-          e.currentTarget.style.display = 'none';
-          (e.currentTarget as HTMLImageElement).dataset.failed = 'true';
-        }}
-      />
+      <div
+        className={`relative flex flex-col items-center justify-center gap-2 overflow-hidden bg-gradient-to-br from-[#eef4ea] via-[#dfe9da] to-[#c9d9c4] ${className}`}
+        role="img"
+        aria-label={`Gambar ${alt} belum tersedia`}
+      >
+        <span className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/30" />
+        <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-[#7fa083]/10" />
+        <svg
+          className="relative h-10 w-10 text-[#5c7a5f]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1 0 8" />
+        </svg>
+        <span className="relative text-[11px] font-semibold text-[#4c6b4f]">
+          Gambar belum tersedia
+        </span>
+      </div>
     );
   }
 
-  // Priority 3: Emoji placeholder based on category
-  const emoji = getCategoryEmoji(category);
-
   return (
     <div
-      className={`flex items-center justify-center bg-gradient-to-br from-[#b9cdb4] via-[#9dba9e] to-[#7fa083] ${className}`}
-      role="img"
-      aria-label={alt}
+      className={`relative overflow-hidden bg-gradient-to-br from-[#eef4ea] via-[#dfe9da] to-[#c9d9c4] ${className}`}
     >
-      <span className="text-4xl md:text-5xl lg:text-6xl" role="img" aria-label={alt}>
-        {getCategoryEmoji(category)}
-      </span>
+      <img
+        src={activeSource}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="h-full w-full object-cover"
+        onError={() => setFailedSources((failed) => [...failed, activeSource])}
+      />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26332a]/5 to-transparent" />
     </div>
   );
 }

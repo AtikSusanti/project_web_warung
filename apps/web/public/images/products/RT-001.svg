@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Sabun Mandi Cair 450ml</title>
+  <desc id="desc">Ilustrasi botol sabun mandi cair dengan pompa dan gelembung sabun.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8fb9ac"/>
+      <stop offset=".5" stop-color="#cfe7dd"/>
+      <stop offset="1" stop-color="#7ba596"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="508" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="86" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="462" cy="326" r="8" fill="#7ba596" opacity=".4"/>
+  <ellipse cx="300" cy="386" rx="106" ry="21" fill="#8fa389" opacity=".24"/>
+  <path d="M284 91 H316 V113 H344 Q354 113 354 123 V142 Q354 151 345 151 H255 Q246 151 246 142 V123 Q246 113 256 113 H284 Z" fill="#4f7153"/>
+  <path d="M288 76 H312 V91 H288 Z" fill="#6f8d6d"/>
+  <rect x="258" y="151" width="84" height="31" rx="9" fill="#5f8579"/>
+  <path d="M257 177 H343 Q369 177 380 207 L386 341 Q388 368 360 368 H240 Q212 368 214 341 L220 207 Q231 177 257 177Z" fill="url(#bottle)" stroke="#6e998b" stroke-width="4"/>
+  <path d="M236 211 Q230 267 236 333" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <rect x="242" y="220" width="116" height="104" rx="16" fill="#fffdf5" stroke="#bfd9cf" stroke-width="2"/>
+  <rect x="255" y="233" width="90" height="26" rx="13" fill="#5f8579"/>
+  <text x="300" y="251" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2">SABUN</text>
+  <text x="300" y="279" text-anchor="middle" fill="#5f8579" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1">MANDI CAIR</text>
+  <path d="M266 291 Q300 300 334 291" fill="none" stroke="#a8c9be" stroke-width="3" stroke-linecap="round"/>
+  <text x="300" y="309" text-anchor="middle" fill="#6f8579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">450 ml</text>
+  <g fill="none" stroke="#ffffff" stroke-width="2.5">
+    <circle cx="419" cy="189" r="14"/>
+    <circle cx="444" cy="215" r="9"/>
+    <circle cx="180" cy="226" r="11"/>
+    <circle cx="161" cy="252" r="7"/>
+    <circle cx="404" cy="238" r="6"/>
+  </g>
+  <g fill="#ffffff" opacity=".35">
+    <circle cx="416" cy="185" r="4"/>
+    <circle cx="177" cy="223" r="3"/>
+  </g>
+</svg>

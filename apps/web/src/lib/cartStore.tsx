@@ -1,11 +1,11 @@
 'use client';
 
-import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useState, ReactNode } from 'react';
 
 export interface CartItem {
   id: string;
   name: string;
-  price: string; // priceSell as string from API (sen)
+  price: number;
   stock: number;
   unit: string;
   category: string;
@@ -23,12 +23,12 @@ type CartAction =
   | { type: 'CLEAR' }
   | { type: 'HYDRATE'; payload: CartItem[] };
 
-const CART_STORAGE_KEY = 'warung-cart';
+const CART_STORAGE_KEY = 'warung-cart-v2';
 
 function loadInitialState(): CartItem[] {
   if (typeof window === 'undefined') return [];
   try {
-    const stored = localStorage.getItem('warung-cart');
+    const stored = localStorage.getItem(CART_STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) return parsed;
@@ -89,18 +89,28 @@ interface CartContextType {
   itemCount: number;
   subtotal: number;
   isEmpty: boolean;
+  isHydrated: boolean;
 }
 
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, dispatch] = useReducer(cartReducer, [], (initial) => {
-    return loadInitialState();
-  });
+  const [items, dispatch] = useReducer(cartReducer, []);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('warung-cart', JSON.stringify(items));
-  }, [items]);
+    const stored = loadInitialState();
+    if (stored.length > 0) {
+      dispatch({ type: 'HYDRATE', payload: stored });
+    }
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (isHydrated) {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    }
+  }, [items, isHydrated]);
 
   const addItem = (item: Omit<CartItem, 'qty'> & { qty?: number }) => {
     dispatch({ type: 'ADD_ITEM', payload: { ...item, qty: item.qty ?? 1 } });
@@ -131,6 +141,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     itemCount,
     subtotal,
     isEmpty,
+    isHydrated,
   };
 
   return (

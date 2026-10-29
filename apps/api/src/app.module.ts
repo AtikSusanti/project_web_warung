@@ -13,7 +13,6 @@ import { OrdersModule } from './modules/orders/orders.module.js';
 import { TransactionsModule } from './modules/transactions/transactions.module.js';
 import { DebtsModule } from './modules/debts/debts.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
-import { ShiftsModule } from './modules/shifts/shifts.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
@@ -42,7 +41,6 @@ import { RolesGuard } from './common/guards/roles.guard.js';
     TransactionsModule,
     DebtsModule,
     SettingsModule,
-    ShiftsModule,
     ReportsModule,
     HealthModule,
     AuditModule,

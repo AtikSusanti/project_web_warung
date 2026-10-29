@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Oreo Sandwich</title>
+  <desc id="desc">Ilustrasi kemasan biskuit biru dengan dua biskuit cokelat lapis krim.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="pack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#275a91"/>
+      <stop offset=".55" stop-color="#3d7ebc"/>
+      <stop offset="1" stop-color="#1d4775"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="508" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="86" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="462" cy="326" r="8" fill="#3d7ebc" opacity=".3"/>
+  <ellipse cx="300" cy="386" rx="130" ry="21" fill="#8fa389" opacity=".24"/>
+  <path d="M221 126 H379 Q390 126 389 139 L397 351 Q398 368 380 368 H220 Q202 368 203 351 L211 139 Q210 126 221 126Z" fill="url(#pack)" stroke="#17395e" stroke-width="4"/>
+  <path d="M221 126 H379" stroke="#9cc4e6" stroke-width="5"/>
+  <path d="M213 153 H387" stroke="#bcd9ef" stroke-width="3" stroke-dasharray="9 8" opacity=".8"/>
+  <text x="300" y="207" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="800" letter-spacing="3">OREO</text>
+  <rect x="258" y="218" width="84" height="19" rx="9.5" fill="#d8ecf8"/>
+  <text x="300" y="232" text-anchor="middle" fill="#24547d" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1">SANDWICH</text>
+  <g transform="translate(300 288)">
+    <ellipse cx="0" cy="0" rx="55" ry="17" fill="#211a17"/>
+    <ellipse cx="0" cy="-6" rx="55" ry="17" fill="#4d3b31"/>
+    <g fill="#2b211d">
+      <circle cx="-34" cy="-10" r="3"/><circle cx="-18" cy="-17" r="3"/><circle cx="-1" cy="-10" r="3"/><circle cx="17" cy="-17" r="3"/><circle cx="34" cy="-10" r="3"/>
+      <circle cx="-26" cy="2" r="3"/><circle cx="-8" cy="-3" r="3"/><circle cx="9" cy="2" r="3"/><circle cx="27" cy="-3" r="3"/>
+    </g>
+    <rect x="-52" y="-15" width="104" height="9" rx="4.5" fill="#fff4dd"/>
+    <ellipse cx="0" cy="5" rx="55" ry="17" fill="#3c2d25"/>
+    <ellipse cx="0" cy="-1" rx="55" ry="17" fill="#5a463a" stroke="#2b211d" stroke-width="2"/>
+  </g>
+  <g transform="translate(408 268) rotate(16) scale(.65)">
+    <ellipse cx="0" cy="0" rx="55" ry="17" fill="#3c2d25"/>
+    <rect x="-52" y="-15" width="104" height="9" rx="4.5" fill="#fff4dd"/>
+    <ellipse cx="0" cy="-6" rx="55" ry="17" fill="#5a463a"/>
+  </g>
+  <text x="300" y="345" text-anchor="middle" fill="#d8ecf8" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1">BISKUIT COKELAT</text>
+</svg>

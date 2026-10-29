@@ -336,6 +336,11 @@ model Product {
   priceSell      Decimal  @db.Decimal(14, 2)
   priceWholesale Decimal? @db.Decimal(14, 2)
 
+  /// HPP rata-rata tertimbang dalam rupiah. NULL = cutover belum aktif atau
+  /// produk belum memiliki dasar biaya. Setelah cutover, nilai ini yang dipakai
+  /// untuk HPP penjualan dan nilai persediaan — bukan `priceBuy`.
+  averageCost Decimal? @db.Decimal(14, 2)
+
   // ── Stok: CACHE, bukan sumber kebenaran ───────────────────────────────────
   // Sumber kebenaran adalah StockMovement. Kolom ini hanya dipercepat supaya
   // katalog tidak perlu join 10.000 baris ledger.
@@ -574,11 +579,12 @@ model TransactionItem {
   /// SALINAN harga modal saat penjualan.
   ///
   /// PENTING: ini snapshot `products.price_buy` saat itu, BUKAN HPP yang benar.
-  /// HPP presisi butuh `inventory_cost_layers` (FIFO/average) yang masuk Phase 3.
-  /// Disimpan sekarang supaya data historis tidak hilang dan Phase 3 punya
-  /// titik awal untuk rekonsiliasi. Jangan gunakan kolom ini untuk laporan
-  /// laba rugi resmi sebelum cost layer ada.
+  /// Disimpan untuk kompatibilitas historis. HPP resmi ada di `hppUnitCost`.
   costPriceSnapshot Decimal? @db.Decimal(14, 2)
+
+  /// HPP per unit dalam rupiah saat transaksi dibuat. NULL untuk transaksi
+  /// sebelum cutover atau jika dasar biaya belum tersedia.
+  hppUnitCost Decimal? @db.Decimal(14, 2)
 
   createdAt DateTime @default(now())
 
@@ -757,6 +763,10 @@ model OrderItem {
   /// Stok saat pesanan dibuat. Disimpan untuk menjelaskan kasus "pesanan sudah
   /// dibuat tapi barang habis sebelum dikonfirmasi".
   stockAtOrder Int?
+
+  /// HPP per unit dalam rupiah saat pesanan dibuat/dikonversi. Dipakai agar
+  /// konversi pesanan tidak menghitung ulang HPP dengan average yang berubah.
+  hppUnitCost Decimal? @db.Decimal(14, 2)
 
   createdAt DateTime @default(now())
 

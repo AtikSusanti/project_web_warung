@@ -161,6 +161,8 @@ export const productSchema = z.object({
   priceBuy: senSchema,
   priceSell: senSchema,
   priceWholesale: senSchema.nullable(),
+  /** HPP rata-rata tertimbang. NULL bila belum ada dasar biaya. */
+  averageCost: senSchema.nullable(),
   stock: z.number().int(),
   minStock: z.number().int(),
   unit: unitOfMeasureSchema,
@@ -263,8 +265,10 @@ export const stockOpnameResultSchema = z.object({
   countedLines: z.number().int(),
   adjustedLines: z.number().int(),
   unchangedLines: z.number().int(),
-  totalIn: senSchema,
-  totalOut: senSchema,
+  /** Jumlah kuantitas barang (unit), bukan nilai uang. */
+  totalIn: z.number().int().min(0).safe(),
+  /** Jumlah kuantitas barang (unit), bukan nilai uang. */
+  totalOut: z.number().int().min(0).safe(),
   messages: z.array(z.string()),
 });
 export type StockOpnameResult = z.infer<typeof stockOpnameResultSchema>;

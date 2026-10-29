@@ -54,6 +54,9 @@ apps/api/prisma/*.tsbuildinfo
 # ─── Docker ──────────────────────────────────────────────────────────────────
 .dockerignore.bak
 
+# ─── Dokumen pribadi (jangan dipublikasikan) ────────────────────────────────
+/*_Blueprint.docx.pdf
+
 # ─── Secrets & keys ──────────────────────────────────────────────────────────
 *.pem
 *.key

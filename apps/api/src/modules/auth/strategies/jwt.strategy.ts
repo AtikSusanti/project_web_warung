@@ -5,6 +5,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 
 import type { JwtPayload } from '../../../common/jwt-payload.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
+import { getJwtSecret } from '../jwt-secret.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -15,11 +16,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: config.get<string>('JWT_SECRET') ?? 'dev-secret-min-32-chars',
+      secretOrKey: getJwtSecret(config),
     });
   }
 
-  async validate(payload: JwtPayload): Promise<{ sub: string; username: string; role: 'ADMIN' | 'CASHIER' }> {
+  async validate(
+    payload: JwtPayload,
+  ): Promise<{ sub: string; username: string; role: 'ADMIN' | 'CASHIER' }> {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: { id: true, username: true, role: true, isActive: true, deletedAt: true },
@@ -32,7 +35,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     return {
       sub: user.id,
       username: user.username,
-      role: user.role as 'ADMIN' | 'CASHIER',
+      role: user.role,
     };
   }
 }

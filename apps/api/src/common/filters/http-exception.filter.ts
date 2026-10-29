@@ -61,7 +61,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
             : Array.isArray(record.message)
               ? record.message.join('; ')
               : exception.message;
-        const details = this.toDetails(record.message);
+        const details = this.toDetails(record.details) ?? this.toDetails(record.message);
         const code = typeof record.code === 'string' ? record.code : this.deriveCode(statusCode);
         return { code, message, details };
       }
@@ -75,9 +75,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
     return { code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server' };
   }
 
-  private toDetails(message: unknown): Record<string, string[]> | undefined {
-    if (Array.isArray(message)) {
-      return { validation: message.map((item) => String(item)) };
+  private toDetails(value: unknown): Record<string, string[]> | undefined {
+    if (Array.isArray(value)) {
+      return { validation: value.map((item) => String(item)) };
+    }
+    if (typeof value === 'object' && value !== null) {
+      const details: Record<string, string[]> = {};
+      for (const [key, item] of Object.entries(value)) {
+        if (Array.isArray(item)) details[key] = item.map((entry) => String(entry));
+      }
+      return Object.keys(details).length > 0 ? details : undefined;
     }
     return undefined;
   }

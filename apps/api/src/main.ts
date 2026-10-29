@@ -18,7 +18,7 @@ async function bootstrap() {
   app.use(helmet({ contentSecurityPolicy: false }));
 
   app.enableCors({
-    origin: configService.get<string>('CORS_ORIGIN') ?? true,
+    origin: ['http://localhost:3001', 'http://localhost:3002'],
     credentials: true,
   });
 

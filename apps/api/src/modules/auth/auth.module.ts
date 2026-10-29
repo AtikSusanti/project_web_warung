@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { getJwtSecret } from './jwt-secret.js';
 import { PasswordService } from './password.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 
@@ -15,7 +16,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET') ?? 'dev-jwt-secret-change-in-production-min-32-chars',
+        secret: getJwtSecret(config),
         signOptions: {
           issuer: config.get<string>('JWT_ISSUER') ?? 'warung-api',
           audience: config.get<string>('JWT_AUDIENCE') ?? 'warung-client',

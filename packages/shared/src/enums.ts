@@ -73,9 +73,6 @@ export const STOCK_MOVEMENT_REASONS: Readonly<Record<StockMovementType, string>>
 export const CUSTOMER_STATUSES = ['ACTIVE', 'BLOCKED'] as const;
 export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
 
-export const SHIFT_STATUSES = ['OPEN', 'CLOSED'] as const;
-export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
-
 export const AUDIT_ACTIONS = [
   'CREATE',
   'UPDATE',

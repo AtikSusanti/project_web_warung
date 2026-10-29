@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Teh Botol Sosro 450ml</title>
+  <desc id="desc">Ilustrasi botol teh berwarna cokelat dengan label merah dan daun teh.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="tea" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a35d2a"/>
+      <stop offset=".45" stop-color="#d58b43"/>
+      <stop offset="1" stop-color="#8e4b20"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="508" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="86" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="470" cy="331" r="8" fill="#b77842" opacity=".4"/>
+  <circle cx="118" cy="104" r="7" fill="#b9cdb4" opacity=".7"/>
+  <ellipse cx="300" cy="386" rx="102" ry="21" fill="#8fa389" opacity=".24"/>
+  <rect x="273" y="78" width="54" height="34" rx="9" fill="#4f7153"/>
+  <rect x="279" y="106" width="42" height="15" rx="5" fill="#769273"/>
+  <path d="M286 121 H314 L320 158 Q354 176 354 217 V347 Q354 368 333 368 H267 Q246 368 246 347 V217 Q246 176 280 158 Z" fill="url(#tea)" stroke="#7f431d" stroke-width="4"/>
+  <path d="M260 204 Q257 254 260 325" fill="none" stroke="#f4c58d" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+  <rect x="250" y="223" width="100" height="99" rx="14" fill="#c0392b"/>
+  <path d="M262 236 Q300 245 338 236" fill="none" stroke="#f4d6b3" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="265" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="3">TEH</text>
+  <text x="300" y="285" text-anchor="middle" fill="#ffe9cc" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1">TEH BOTOL</text>
+  <path d="M270 298 Q300 306 330 298" fill="none" stroke="#e78d7f" stroke-width="3" stroke-linecap="round"/>
+  <text x="300" y="313" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">450 ml</text>
+  <g transform="translate(424 199) rotate(-24)">
+    <path d="M0 0 Q35 -26 72 -2 Q39 27 0 0Z" fill="#6f8f5d"/>
+    <path d="M6 0 Q37 2 65 -1" fill="none" stroke="#4e6d43" stroke-width="3"/>
+  </g>
+  <g transform="translate(399 229) rotate(18) scale(.72)">
+    <path d="M0 0 Q35 -26 72 -2 Q39 27 0 0Z" fill="#88a56e"/>
+    <path d="M6 0 Q37 2 65 -1" fill="none" stroke="#5c7a4d" stroke-width="3"/>
+  </g>
+  <g fill="#b77842" opacity=".65">
+    <circle cx="170" cy="238" r="4"/>
+    <circle cx="154" cy="255" r="3"/>
+    <circle cx="431" cy="307" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Tisu Basah Saku</title>
+  <desc id="desc">Ilustrasi kemasan tisu basah saku dengan lembaran tisu putih.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="pack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3c8b86"/>
+      <stop offset=".55" stop-color="#68b8ad"/>
+      <stop offset="1" stop-color="#2e746f"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="510" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="86" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="458" cy="330" r="8" fill="#3c8b86" opacity=".35"/>
+  <ellipse cx="300" cy="372" rx="150" ry="23" fill="#8fa389" opacity=".24"/>
+  <path d="M203 183 Q203 162 226 158 H374 Q397 162 397 183 L409 330 Q410 351 389 351 H211 Q190 351 191 330 Z" fill="url(#pack)" stroke="#25635f" stroke-width="4"/>
+  <path d="M203 183 Q300 196 397 183" fill="none" stroke="#a8e0d7" stroke-width="4"/>
+  <rect x="260" y="190" width="80" height="22" rx="11" fill="#e8f8f4"/>
+  <text x="300" y="205" text-anchor="middle" fill="#2e746f" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2">TISU BASAH</text>
+  <path d="M244 232 Q279 214 300 238 Q321 258 356 239 V283 Q325 300 300 279 Q277 260 244 277 Z" fill="#fffdf7" stroke="#d7ebe5" stroke-width="3"/>
+  <path d="M264 246 Q288 232 300 249 Q313 263 338 247" fill="none" stroke="#e3f0ec" stroke-width="3" stroke-linecap="round"/>
+  <rect x="240" y="294" width="120" height="26" rx="13" fill="#e8f8f4"/>
+  <text x="300" y="311" text-anchor="middle" fill="#2e746f" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1">POCKET 10 SHEETS</text>
+  <g fill="#e8f8f4" opacity=".85">
+    <circle cx="431" cy="236" r="5"/>
+    <circle cx="446" cy="257" r="3"/>
+    <circle cx="169" cy="247" r="4"/>
+    <circle cx="153" cy="266" r="3"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="2" opacity=".5">
+    <circle cx="420" cy="295" r="9"/>
+    <circle cx="185" cy="321" r="7"/>
+  </g>
+</svg>

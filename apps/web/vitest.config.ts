@@ -1,8 +1,14 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
+
+const srcDir = fileURLToPath(new URL('./src', import.meta.url));
+const sharedSrc = fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  esbuild: {
+    jsx: 'automatic',
+  },
   test: {
     globals: true,
     environment: 'jsdom',
@@ -11,8 +17,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': '/src',
-      '@warung/shared': '../../packages/shared/src',
+      '@': srcDir,
+      '@warung/shared': sharedSrc,
     },
   },
 });

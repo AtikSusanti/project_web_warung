@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Nama** | Atik Susanti |
-| **NIM** | 60225087 |
+| **Nama** | *(disamarkan untuk publikasi)* |
+| **NIM** | *(disamarkan untuk publikasi)* |
 | **Versi** | 1.0 |
 | **Jenis Aplikasi** | PWA (Progressive Web App) - Mobile First |
 | **Domain** | Retail / Warung / POS (Point of Sale) |

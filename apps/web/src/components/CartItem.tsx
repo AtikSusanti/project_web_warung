@@ -15,8 +15,8 @@ export default function CartItem({ item }: { item: any }) {
       ? 'bg-amber-100 text-amber-800'
       : 'bg-[#e8efe6] text-[#4c6b4f]';
 
-  const formatRupiah = (value: string) => {
-    const n = Number(value);
+  const formatRupiah = (value: string | number) => {
+    const n = Number(value) / 100;
     if (!Number.isFinite(n)) return 'Rp —';
     return `Rp ${n.toLocaleString('id-ID')}`;
   };
@@ -43,7 +43,7 @@ export default function CartItem({ item }: { item: any }) {
       <div className="flex-1 flex flex-col gap-2 min-w-0">
         <p className="text-xs font-medium uppercase tracking-wide text-[#5c7a5f]">{item.category}</p>
         <h3 className="text-sm font-semibold text-[#26332a] truncate">{item.name}</h3>
-        <p className="text-lg font-bold text-[#3f5d43]">Rp {Number(item.price).toLocaleString('id-ID')}</p>
+        <p className="text-lg font-bold text-[#3f5d43]">{formatRupiah(item.price)}</p>
         <div className="flex items-center gap-2">
           <button
             onClick={() => updateQty(item.sku, item.qty - 1)}
@@ -82,10 +82,4 @@ export default function CartItem({ item }: { item: any }) {
       </button>
     </div>
   );
-}
-
-function formatRupiah(value: string): string {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 'Rp —';
-  return `Rp ${n.toLocaleString('id-ID')}`;
 }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Obat Nyamuk Cair</title>
+  <desc id="desc">Ilustrasi botol obat nyamuk cair hijau dengan ikon nyamuk.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5f8e5a"/>
+      <stop offset=".5" stop-color="#94b887"/>
+      <stop offset="1" stop-color="#4d794a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="508" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="86" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="458" cy="326" r="8" fill="#5f8e5a" opacity=".35"/>
+  <ellipse cx="300" cy="386" rx="108" ry="21" fill="#8fa389" opacity=".24"/>
+  <rect x="272" y="72" width="56" height="35" rx="9" fill="#3f633d"/>
+  <rect x="278" y="101" width="44" height="15" rx="5" fill="#6d9167"/>
+  <path d="M285 115 H315 L322 155 Q356 174 356 216 V345 Q356 368 333 368 H267 Q244 368 244 345 V216 Q244 174 278 155 Z" fill="url(#bottle)" stroke="#3f633d" stroke-width="4"/>
+  <path d="M258 207 Q255 255 258 324" fill="none" stroke="#d8ead1" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+  <rect x="250" y="219" width="100" height="104" rx="15" fill="#fffdf4" stroke="#c7d8be" stroke-width="2"/>
+  <text x="300" y="244" text-anchor="middle" fill="#3f633d" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" letter-spacing="1">OBAT</text>
+  <text x="300" y="260" text-anchor="middle" fill="#3f633d" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" letter-spacing="1">NYAMUK</text>
+  <rect x="278" y="268" width="44" height="19" rx="9.5" fill="#c56b35"/>
+  <text x="300" y="281" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" letter-spacing="1">CAIR</text>
+  <g transform="translate(300 314)" fill="#6f8d56">
+    <ellipse cx="0" cy="0" rx="4" ry="9"/>
+    <circle cx="0" cy="-11" r="5"/>
+    <path d="M-4 -14 Q-20 -26 -27 -18 Q-16 -11 -4 -7Z"/>
+    <path d="M4 -14 Q20 -26 27 -18 Q16 -11 4 -7Z"/>
+    <path d="M-4 4 Q-25 3 -31 13 Q-18 17 -4 9Z"/>
+    <path d="M4 4 Q25 3 31 13 Q18 17 4 9Z"/>
+    <path d="M-2 9 L-11 23 M2 9 L11 23"/>
+  </g>
+  <g transform="translate(300 314)" stroke="#c0392b" stroke-width="3" fill="none" opacity=".9">
+    <circle cx="0" cy="0" r="27"/>
+    <path d="M-19 -19 L19 19"/>
+  </g>
+  <g fill="#6f8d56" opacity=".65">
+    <circle cx="429" cy="222" r="5"/>
+    <circle cx="445" cy="242" r="3"/>
+    <circle cx="166" cy="244" r="4"/>
+    <circle cx="151" cy="263" r="3"/>
+  </g>
+</svg>

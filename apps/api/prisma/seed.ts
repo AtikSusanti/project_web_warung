@@ -110,6 +110,19 @@ function slugify(input: string): string {
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const cashierPassword = process.env.SEED_CASHIER_PASSWORD;
+  if (
+    !adminPassword ||
+    !cashierPassword ||
+    !adminPassword.trim() ||
+    !cashierPassword.trim()
+  ) {
+    throw new Error(
+      'SEED_ADMIN_PASSWORD dan SEED_CASHIER_PASSWORD wajib diisi sebelum menjalankan seed',
+    );
+  }
+
   // ── Settings ───────────────────────────────────────────────────────────────
   // Baris tunggal, dikunci CHECK (id = 1) di migration 0002.
   await prisma.setting.upsert({
@@ -137,11 +150,6 @@ async function main(): Promise<void> {
   });
 
   // ── Users ──────────────────────────────────────────────────────────────────
-  // Password WAJIB diganti sebelum sistem dipakai sungguhan. Seed tidak
-  // di-commit ke git karena password di sini hanya default dev.
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'Admin123!';
-  const cashierPassword = process.env.SEED_CASHIER_PASSWORD ?? 'Kasir123!';
-
   await prisma.user.upsert({
     where: { username: 'admin' },
     update: {},
@@ -265,11 +273,6 @@ async function main(): Promise<void> {
   console.log(`  categories : ${categories}`);
   console.log(`  products   : ${products}`);
   console.log(`  settings   : 1 baris (id=1)`);
-  if (!process.env.SEED_ADMIN_PASSWORD) {
-    console.log('');
-    console.log('  Login dev : admin / Admin123!   kasir / Kasir123!');
-    console.log('  GANTI KEDUA PASSWORD SEBELUM DEPLOY. Seed hanya untuk pengembangan.');
-  }
 }
 
 main()

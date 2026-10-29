@@ -1,18 +1,34 @@
 'use client';
 
+import { usePathname, useRouter } from 'next/navigation';
+
 import { useCart } from '@/lib/cartStore';
 import CartItem from './CartItem';
-import { formatRupiah } from '@/components/ProductCard';
 
-export default function CartDrawer() {
+
+export default function CartDrawer({ onClose }: { onClose?: () => void }) {
   const { items, subtotal, itemCount, clearCart } = useCart();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const handleClose = () => {
+    if (onClose) {
+      onClose();
+      return;
+    }
+    if (pathname === '/cart') {
+      router.push('/products');
+      return;
+    }
+    window.dispatchEvent(new Event('cart-close'));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white lg:w-80">
       <div className="flex items-center justify-between p-4 border-b border-[#e6ddc8]">
         <h2 className="text-lg font-semibold text-[#26332a]">Keranjang</h2>
         <button
-          onClick={() => window.dispatchEvent(new Event('cart-close'))}
+          onClick={handleClose}
           className="p-2 text-gray-400 hover:text-gray-600"
           aria-label="Tutup keranjang"
         >
@@ -72,8 +88,8 @@ export default function CartDrawer() {
   );
 }
 
-function formatRupiah(value: string): string {
-  const n = Number(value);
+function formatRupiah(value: string | number): string {
+  const n = Number(value) / 100;
   if (!Number.isFinite(n)) return 'Rp —';
   return `Rp ${n.toLocaleString('id-ID')}`;
 }

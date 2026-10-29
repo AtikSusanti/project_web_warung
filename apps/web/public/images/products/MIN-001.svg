@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Air Mineral 600ml</title>
+  <desc id="desc">Ilustrasi botol air mineral bening dengan tutup dan label biru.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf7ed"/>
+      <stop offset="1" stop-color="#e7f0e3"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9dcea"/>
+      <stop offset=".45" stop-color="#e9f8fc"/>
+      <stop offset="1" stop-color="#9dcddd"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="507" cy="82" r="90" fill="#d8e7d2" opacity=".65"/>
+  <circle cx="88" cy="374" r="116" fill="#f1e6cf" opacity=".8"/>
+  <circle cx="466" cy="338" r="8" fill="#91c1d2" opacity=".45"/>
+  <circle cx="122" cy="106" r="7" fill="#b9cdb4" opacity=".7"/>
+  <ellipse cx="300" cy="386" rx="100" ry="21" fill="#8fa389" opacity=".24"/>
+  <rect x="274" y="67" width="52" height="37" rx="9" fill="#4c91b0"/>
+  <rect x="280" y="99" width="40" height="14" rx="5" fill="#75b2c9"/>
+  <path d="M287 113 H313 L318 151 Q353 169 353 212 V347 Q353 368 332 368 H268 Q247 368 247 347 V212 Q247 169 282 151 Z" fill="url(#water)" stroke="#7fb6c9" stroke-width="4"/>
+  <path d="M260 196 Q257 252 260 325" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+  <rect x="252" y="225" width="96" height="94" rx="14" fill="#f7fdff" stroke="#abd4e0" stroke-width="2"/>
+  <path d="M265 238 Q300 248 335 238" fill="none" stroke="#6baec5" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="264" text-anchor="middle" fill="#377f9e" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2">AIR</text>
+  <text x="300" y="284" text-anchor="middle" fill="#377f9e" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">MINERAL</text>
+  <path d="M268 296 Q300 305 332 296" fill="none" stroke="#b4dce7" stroke-width="3" stroke-linecap="round"/>
+  <text x="300" y="311" text-anchor="middle" fill="#5d8a9b" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">600 ml</text>
+  <g fill="#9fd1e2">
+    <path d="M410 190 Q420 207 410 214 Q400 207 410 190Z"/>
+    <path d="M432 216 Q442 233 432 240 Q422 233 432 216Z"/>
+    <path d="M174 233 Q184 250 174 257 Q164 250 174 233Z"/>
+  </g>
+</svg>

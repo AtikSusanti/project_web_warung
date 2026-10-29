@@ -41,6 +41,12 @@ describe('buildWhatsAppMessage', () => {
     expect(buildWhatsAppMessage(basePayload)).toContain('No. Pesanan: ORD/2026/10/00007');
   });
 
+  it('tidak mencantumkan nomor HP pembeli bila tidak diberikan', () => {
+    const msg = buildWhatsAppMessage({ ...basePayload, customerPhone: undefined });
+    expect(msg).toContain('Nama: Budi');
+    expect(msg).not.toContain('HP:');
+  });
+
   it('menampilkan rincian diskon hanya bila ada diskon', () => {
     const withDiscount = buildWhatsAppMessage({ ...basePayload, discountTotal: sen(300_000) });
     expect(withDiscount).toContain('Subtotal: Rp 43.000');

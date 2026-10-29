@@ -6,7 +6,7 @@ import { useCart } from '@/lib/cartStore';
 import CartDrawer from './CartDrawer';
 
 export default function Header() {
-  const { itemCount } = useCart();
+  const { itemCount, isHydrated } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   return (
@@ -55,7 +55,7 @@ export default function Header() {
               <line x1="3" y1="6" x2="21" y2="6" />
               <path d="M16 10a4 4 0 0 1 0 8" />
             </svg>
-            {itemCount > 0 && (
+            {isHydrated && itemCount > 0 && (
               <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#c0392b] text-white text-[10px] font-bold">
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
@@ -63,24 +63,7 @@ export default function Header() {
           </button>
       </div>
     </header>
-    {isCartOpen && (
-      <div className="fixed inset-0 z-50 flex flex-col bg-white lg:w-80">
-        <div className="flex items-center justify-between p-4 border-b border-[#e6ddc8]">
-          <h2 className="text-lg font-semibold text-[#26332a]">Keranjang</h2>
-          <button
-            onClick={() => setIsCartOpen(false)}
-            className="p-2 text-gray-400 hover:text-gray-600"
-            aria-label="Tutup keranjang"
-          >
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-        <CartDrawer />
-      </div>
-    )}
+    {isCartOpen && <CartDrawer onClose={() => setIsCartOpen(false)} />}
   </>
   );
 }

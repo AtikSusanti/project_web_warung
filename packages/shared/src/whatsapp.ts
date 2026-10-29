@@ -29,8 +29,8 @@ export interface WhatsAppOrderLine {
 
 export interface WhatsAppOrderPayload {
   customerName: string;
-  /** Nomor tujuan. Untuk konfirmasi ke pelanggan bisa diisi nomor pelanggan. */
-  customerPhone: string;
+  /** Opsional. Nomor pelanggan tidak lagi dicantumkan pada pesanan checkout. */
+  customerPhone?: string;
   storeName: string;
   lines: readonly WhatsAppOrderLine[];
   subtotal: Sen;
@@ -59,7 +59,7 @@ export function buildWhatsAppMessage(payload: WhatsAppOrderPayload): string {
   if (payload.dateLabel) parts.push(`Tanggal: ${payload.dateLabel}`);
   parts.push(`Toko: ${payload.storeName}`);
   parts.push(`Nama: ${payload.customerName}`);
-  parts.push(`HP: ${payload.customerPhone}`);
+  if (payload.customerPhone?.trim()) parts.push(`HP: ${payload.customerPhone}`);
   parts.push('');
 
   for (const line of payload.lines) {

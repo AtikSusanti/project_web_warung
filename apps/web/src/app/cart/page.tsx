@@ -6,8 +6,8 @@ import Header from '@/components/Header';
 import Link from 'next/link';
 import React from 'react';
 
-function formatRupiah(value: string): string {
-  const n = Number(value);
+function formatRupiah(value: string | number): string {
+  const n = Number(value) / 100;
   if (!Number.isFinite(n)) return 'Rp \u2014';
   return 'Rp ' + n.toLocaleString('id-ID');
 }
@@ -66,7 +66,7 @@ export default function CartPage() {
             <div className="mt-6 rounded-2xl border border-[#e6ddc8] bg-white p-6">
               <div className="flex justify-between text-base mb-4">
                 <span className="text-[#8a8f7d]">Subtotal</span>
-                <span className="text-xl font-bold text-[#26332a]">{'Rp ' + subtotal.toLocaleString('id-ID')}</span>
+                <span className="text-xl font-bold text-[#26332a]">{formatRupiah(subtotal)}</span>
               </div>
               <p className="text-sm text-[#8a8f7d] mb-4">
                 {itemCount} item \u00b7 Harga sudah termasuk PPN
@@ -83,10 +83,4 @@ export default function CartPage() {
       </section>
     </main>
   );
-}
-
-function formatRupiah(value: string): string {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 'Rp \u2014';
-  return 'Rp ' + n.toLocaleString('id-ID');
 }

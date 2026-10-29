@@ -5,7 +5,12 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from '@/components/Header';
 import ProductCard, { type ProductCardProps } from '@/components/ProductCard';
 
-type Product = ProductCardProps & { isActive: boolean; isPublic: boolean; category: { name: string } | null; stockQty: number };
+type Product = ProductCardProps & {
+  isActive: boolean;
+  isPublic: boolean;
+  category: { name: string } | null;
+  stockQty: number;
+};
 
 type ProductsResponse = {
   success: boolean;
@@ -32,7 +37,12 @@ export default function ProductsPage() {
       .then((json) => {
         if (cancelled) return;
         if (!json.success) throw new Error('Gagal memuat produk dari server');
-        setProducts(json.data ?? []);
+        const items: Product[] = (json.data ?? []).map((p: any) => ({
+          ...p,
+          price: p.priceSell,
+          stock: p.stockQty,
+        }));
+        setProducts(items);
       })
       .catch((e: unknown) => {
         if (cancelled) return;
@@ -47,7 +57,10 @@ export default function ProductsPage() {
     };
   }, []);
 
-  const categories = useMemo(() => Array.from(new Set(products.map((p) => p.category?.name).filter(Boolean))), [products]);
+  const categories = useMemo(
+    () => Array.from(new Set(products.map((p) => p.category?.name).filter(Boolean))),
+    [products],
+  );
 
   const visible = useMemo(() => {
     let list = products;
@@ -57,7 +70,8 @@ export default function ProductsPage() {
     }
     if (category !== 'all') list = list.filter((p) => p.category?.name === category);
     if (sort === 'price-asc') list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
-    else if (sort === 'price-desc') list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
+    else if (sort === 'price-desc')
+      list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
     else list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }, [products, query, category, sort]);
@@ -65,15 +79,60 @@ export default function ProductsPage() {
   return (
     <main className="min-h-screen bg-[#faf6ee] text-[#26332a]">
       <Header />
-      <section className="bg-gradient-to-r from-[#7fa083] to-[#5c7a5f]">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <h1 className="text-3xl font-bold tracking-tight text-white">Katalog Produk</h1>
-          <p className="mt-2 text-white/90">{products.length} produk tersedia</p>
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#7fa083] via-[#6d9072] to-[#4f7153]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-24 top-16 h-20 w-20 rounded-full border border-white/15"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 left-[35%] h-52 w-52 rounded-full bg-[#f4e7c5]/10"
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:py-14 lg:py-16">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#f4e7c5]" />
+              Katalog Warung
+            </span>
+            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Belanja Kebutuhan Harian, Lebih Mudah!
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:mt-4 sm:text-base">
+              Temukan sembako, minuman, camilan, dan kebutuhan rumah tangga dalam satu tempat. Pilih
+              produk, lalu tambahkan langsung ke keranjang.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium text-white ring-1 ring-inset ring-white/20">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 0 1 0 8" />
+                </svg>
+                {products.length} produk tersedia
+              </span>
+              <span className="text-xs text-white/70 sm:text-sm">
+                Harga dan stok mengikuti data toko
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid gap-3 rounded-2xl border border-[#e6ddc8] bg-white p-4 shadow-sm sm:grid-cols-[1fr_auto_auto]">
+        <div className="grid gap-3 rounded-2xl border border-[#e6ddc8] bg-white p-3 shadow-sm sm:grid-cols-[1fr_auto_auto] sm:p-4">
           <div className="relative">
             <svg
               className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8a8f7d]"
@@ -119,15 +178,19 @@ export default function ProductsPage() {
         </div>
 
         <p className="mt-4 text-sm text-[#8a8f7d]">
-          Menampilkan <span className="font-medium">{visible.length}</span> dari <span className="font-medium">{products.length}</span> produk
+          Menampilkan <span className="font-medium">{visible.length}</span> dari{' '}
+          <span className="font-medium">{products.length}</span> produk
         </p>
 
         {loading && (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="animate-pulse rounded-2xl border border-[#e6ddc8] bg-white overflow-hidden">
-                <div className="h-40 bg-gradient-to-br from-[#eef4ea] to-[#e6ddc8]" />
-                <div className="p-4 space-y-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[...Array(8)].map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse overflow-hidden rounded-2xl border border-[#e6ddc8] bg-white"
+              >
+                <div className="aspect-[4/3] bg-gradient-to-br from-[#eef4ea] to-[#e6ddc8]" />
+                <div className="space-y-3 p-4">
                   <div className="h-2 w-1/3 bg-[#e6ddc8] rounded" />
                   <div className="h-4 w-3/4 bg-[#e6ddc8] rounded" />
                   <div className="h-2 w-1/2 bg-[#e6ddc8] rounded" />
@@ -164,7 +227,7 @@ export default function ProductsPage() {
                 id={p.id}
                 name={p.name}
                 price={p.price}
-                stock={p.stockQty}
+                stock={p.stock}
                 unit={p.unit}
                 category={p.category?.name ?? 'Tanpa Kategori'}
                 imageUrl={p.imageUrl}

@@ -1,8 +1,10 @@
 import { z } from 'zod';
+
 import {
   basisPointsSchema,
   nameSchema,
   optionalTextSchema,
+  paginated,
   paginationMetaSchema,
   phoneSchema,
   senSchema,
@@ -20,10 +22,11 @@ import {
  *    menentukan harga, siapa pun yang bisa buka DevTools bisa menjual barang
  *    seharga Rp 1.
  *
- * 2. Client boleh mengirim `expectedTotal` sebagai assertion, bukan sebagai
- *    sumber kebenaran. Kalau berbeda, server memakai nilai hitungannya sendiri
- *    dan mencatat selisihnya di audit log. Ini membuat UI bisa mendeteksi
- *    pricing yang berubah di tengah transaksi tanpa menggagalkan penjualan.
+ * 2. Client mengirim `expectedTotal` sebagai precondition, bukan sebagai
+ *    sumber kebenaran. Server selalu menghitung ulang total dari harga master.
+ *    Kalau berbeda, transaksi ditolak dengan 409 `TOTAL_MISMATCH` beserta
+ *    total terbaru; transaksi dan stok tidak ditulis. Ini mencegah penjualan
+ *    dengan total yang belum dikonfirmasi kasir.
  *
  * 3. `idempotencyKey` wajib untuk POS. Kanal kasir sering kehilangan koneksi
  *    di tengah POST; tanpa idempotency, retry akan mencatat penjualan dua kali.
@@ -80,25 +83,22 @@ export const createTransactionInputSchema = z
     /** Tanggal jatuh tempo piutang. Default 30 hari. */
     dueDate: z.coerce.date().nullish(),
     note: optionalTextSchema,
-    shiftId: uuidSchema.nullish(),
     /** Kunci idempotensi. Wajib untuk POS online dan untuk sync offline. */
     idempotencyKey: z.string().min(8).max(120),
-    /** Assertion dari client, bukan sumber kebenaran. */
+    /** Precondition client; server menolak dengan 409 jika total berubah. */
     expectedTotal: senSchema.nonnegative().optional(),
     /** Penyesuaian pembulatan kas yang diizinkan untuk kasir, dalam basis point. */
     allowCashRounding: z.boolean().optional(),
     /** Dicetak ke struk setelah berhasil disimpan. */
     printReceipt: z.boolean().optional(),
   })
-  .refine((v) => v.customerId == null && v.customerWalkIn == null, {
+  .refine((v) => v.customerId == null || v.customerWalkIn == null, {
     message: 'Isi customerId ATAU customerWalkIn, jangan keduanya',
     path: ['customerWalkIn'],
   })
-  .refine((v) => v.payments.some((p) => p.method !== 'DEBT'), {
-    message:
-      'Transaksi harus punya minimal satu metode pembayaran non-utang. ' +
-      'Transaksi utang murni dicatat lewat endpoint piutang.',
-    path: ['payments'],
+  .refine((v) => !v.payments.some((p) => p.method === 'DEBT') || v.customerId != null, {
+    message: 'Pembayaran utang wajib memilih pelanggan',
+    path: ['customerId'],
   })
   .superRefine((v, ctx) => {
     // Produk duplikat pada baris berbeda harus ditolak: bila UI gagal merge,
@@ -146,6 +146,7 @@ export const transactionLineSchema = z.object({
   taxAmount: senSchema,
   totalAmount: senSchema,
   costPriceSnapshot: senSchema.nullable(),
+  hppUnitCost: senSchema.nullable(),
 });
 
 export const transactionPaymentSchema = z.object({
@@ -223,43 +224,6 @@ export const voidTransactionInputSchema = z.object({
   restoreStock: z.boolean().default(true),
 });
 export type VoidTransactionInput = z.infer<typeof voidTransactionInputSchema>;
-
-// ─── Shift kasir ─────────────────────────────────────────────────────────────
-
-export const openShiftInputSchema = z.object({
-  /** Uang tunai awal di laci. */
-  openingFloat: senSchema.nonnegative().default(0),
-  note: optionalTextSchema,
-});
-export type OpenShiftInput = z.infer<typeof openShiftInputSchema>;
-
-export const closeShiftInputSchema = z.object({
-  /** Uang tunai yang dihitung fisik. */
-  countedCash: senSchema.nonnegative(),
-  note: optionalTextSchema,
-  /** Minta persetujuan supervisor untuk selisih di atas ambang tertentu. */
-  acknowledgeDiscrepancy: z.boolean().optional(),
-});
-export type CloseShiftInput = z.infer<typeof closeShiftInputSchema>;
-
-export const shiftSchema = z.object({
-  id: uuidSchema,
-  openedById: z.string(),
-  openedByName: z.string(),
-  closedById: z.string().nullable(),
-  closedByName: z.string().nullable(),
-  status: z.enum(['OPEN', 'CLOSED']),
-  openingFloat: senSchema,
-  countedCash: senSchema.nullable(),
-  expectedCash: senSchema.nullable(),
-  difference: senSchema.nullable(),
-  transactionCount: z.number().int(),
-  salesTotal: senSchema,
-  note: z.string().nullable(),
-  openedAt: z.string().datetime(),
-  closedAt: z.string().datetime().nullable(),
-});
-export type ShiftDto = z.infer<typeof shiftSchema>;
 
 // ─── Order + WhatsApp ────────────────────────────────────────────────────────
 
@@ -392,9 +356,40 @@ export const customerQuerySchema = z.object({
   search: z.string().trim().max(120).optional(),
   status: z.enum(['ACTIVE', 'BLOCKED', 'all']).default('all'),
   hasDebt: z.enum(['true', 'false', 'all']).default('all'),
-  sort: z.enum(['name', '-name', 'balanceDue', '-balanceDue', 'createdAt', '-createdAt']).default('name'),
+  sort: z
+    .enum(['name', '-name', 'balanceDue', '-balanceDue', 'createdAt', '-createdAt'])
+    .default('name'),
 });
 export type CustomerQuery = z.infer<typeof customerQuerySchema>;
+
+export const receivableCustomerQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().trim().max(120).optional(),
+});
+export type ReceivableCustomerQuery = z.infer<typeof receivableCustomerQuerySchema>;
+
+export const receivableCustomerSchema = z.object({
+  customerId: uuidSchema,
+  customerName: z.string(),
+  customerPhone: z.string(),
+  customerStatus: z.enum(['ACTIVE', 'BLOCKED']),
+  creditLimit: senSchema,
+  balanceDue: senSchema,
+  availableCredit: senSchema,
+  overdueAmount: senSchema,
+  oldestDueDate: z.string().datetime().nullable(),
+  overdueDays: z.number().int().nullable(),
+  invoiceCount: z.number().int(),
+  unpaidInvoiceCount: z.number().int(),
+  partialInvoiceCount: z.number().int(),
+  paymentStatus: z.enum(['UNPAID', 'PARTIAL']),
+  lastTransactionAt: z.string().datetime().nullable(),
+});
+export type ReceivableCustomer = z.infer<typeof receivableCustomerSchema>;
+
+export const receivableCustomerListSchema = paginated(receivableCustomerSchema);
+export type ReceivableCustomerList = z.infer<typeof receivableCustomerListSchema>;
 
 /**
  * Pembayaran utang.
@@ -424,10 +419,14 @@ export const payDebtInputSchema = z
     note: optionalTextSchema,
     idempotencyKey: z.string().min(8).max(120),
   })
-  .refine((v) => (v.allocations?.length ? v.allocations.reduce((a, x) => a + x.amount, 0) === v.amount : true), {
-    message: 'Jumlah alokasi harus sama dengan nominal pembayaran',
-    path: ['allocations'],
-  });
+  .refine(
+    (v) =>
+      v.allocations?.length ? v.allocations.reduce((a, x) => a + x.amount, 0) === v.amount : true,
+    {
+      message: 'Jumlah alokasi harus sama dengan nominal pembayaran',
+      path: ['allocations'],
+    },
+  );
 export type PayDebtInput = z.infer<typeof payDebtInputSchema>;
 
 export const debtAllocationSchema = z.object({
@@ -476,32 +475,46 @@ export const writeOffDebtInputSchema = z.object({
 });
 export type WriteOffDebtInput = z.infer<typeof writeOffDebtInputSchema>;
 
+export const customerDebtInvoiceSchema = z.object({
+  transactionId: uuidSchema,
+  invoiceNo: z.string(),
+  total: senSchema,
+  paidAmount: senSchema,
+  outstandingAmount: senSchema,
+  transactionDate: z.string().datetime(),
+  dueDate: z.string().datetime().nullable(),
+  daysOverdue: z.number().int(),
+  agingBucket: z.string(),
+  status: z.enum(['UNPAID', 'PARTIAL', 'PAID', 'WRITTEN_OFF']),
+  items: z.array(
+    z.object({
+      productName: z.string(),
+      qty: z.number().int(),
+      unitPrice: senSchema,
+      totalAmount: senSchema,
+    }),
+  ),
+});
+export type CustomerDebtInvoice = z.infer<typeof customerDebtInvoiceSchema>;
+
+export const customerDebtPaymentHistorySchema = z.object({
+  id: uuidSchema,
+  amount: senSchema,
+  method: z.enum(['CASH', 'TRANSFER', 'QRIS']),
+  reference: z.string().nullable(),
+  note: z.string().nullable(),
+  paidAt: z.string().datetime(),
+});
+export type CustomerDebtPaymentHistory = z.infer<typeof customerDebtPaymentHistorySchema>;
+
 /** Detail piutang pelanggan. */
 export const customerDebtDetailSchema = z.object({
   customer: customerSchema,
-  outstanding: z.array(
-    z.object({
-      transactionId: uuidSchema,
-      invoiceNo: z.string(),
-      total: senSchema,
-      paidAmount: senSchema,
-      outstandingAmount: senSchema,
-      transactionDate: z.string().datetime(),
-      dueDate: z.string().datetime().nullable(),
-      daysOverdue: z.number().int(),
-      agingBucket: z.string(),
-      status: z.enum(['UNPAID', 'PARTIAL', 'WRITTEN_OFF']),
-      items: z.array(
-        z.object({
-          productName: z.string(),
-          qty: z.number().int(),
-          unitPrice: senSchema,
-          totalAmount: senSchema,
-        }),
-      ),
-    }),
-  ),
-  payments: z.array(debtPaymentSchema),
+  /** Invoice yang masih memiliki sisa tagihan. */
+  outstanding: z.array(customerDebtInvoiceSchema),
+  /** Seluruh invoice berjalan, termasuk yang sudah lunas. */
+  invoices: z.array(customerDebtInvoiceSchema),
+  payments: z.array(customerDebtPaymentHistorySchema),
   aging: z.object({
     current: senSchema,
     d1_30: senSchema,
@@ -511,6 +524,12 @@ export const customerDebtDetailSchema = z.object({
   }),
 });
 export type CustomerDebtDetail = z.infer<typeof customerDebtDetailSchema>;
+
+export const customerDebtListSchema = customerDebtDetailSchema.omit({
+  invoices: true,
+  payments: true,
+});
+export type CustomerDebtList = z.infer<typeof customerDebtListSchema>;
 
 export const agingQuerySchema = z.object({
   asOf: z.coerce.date().optional(),
@@ -546,11 +565,7 @@ export type AgingReport = z.infer<typeof agingReportSchema>;
 /** Kirim pengingat utang via WhatsApp. Kanal `wa.me` dipakai bila Cloud API belum aktif. */
 export const sendDebtReminderInputSchema = z.object({
   customerId: uuidSchema,
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Pesan terlalu pendek')
-    .max(1000),
+  message: z.string().trim().min(10, 'Pesan terlalu pendek').max(1000),
 });
 export type SendDebtReminderInput = z.infer<typeof sendDebtReminderInputSchema>;
 
