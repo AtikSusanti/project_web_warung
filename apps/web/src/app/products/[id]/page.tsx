@@ -41,7 +41,7 @@ type Product = {
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
-  };
+  } | null;
 };
 
 type ProductsResponse = {
@@ -186,6 +186,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     category,
   } = product;
 
+  const categoryName = category?.name ?? 'Tanpa Kategori';
+
   return (
     <main className="min-h-screen bg-[#faf6ee] text-[#26332a]">
       <Header />
@@ -204,12 +206,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               src={product.imageUrl}
               alt={name}
               className="h-full w-full"
-              category={category.name}
+              category={categoryName}
               sku={sku}
             />
             <div className="absolute top-4 left-4">
               <span className="rounded-full bg-white/90 px-3 py-1 text-sm font-semibold uppercase tracking-wide text-[#5c7a5f]">
-                {category.name}
+                {categoryName}
               </span>
             </div>
           </div>
@@ -217,7 +219,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[#eef4ea] px-3 py-1 text-sm font-semibold uppercase tracking-wide text-[#5c7a5f]">
-                {category.name}
+                {categoryName}
               </span>
               {!product.isActive && (
                 <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600">

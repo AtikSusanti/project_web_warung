@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import Header from '@/components/Header';
@@ -31,6 +32,7 @@ export default function AdminGate({
   allowedRoles = DEFAULT_ADMIN_ROLES,
   children,
 }: AdminGateProps) {
+  const router = useRouter();
   const allowsCashier = allowedRoles.includes('CASHIER');
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState<AdminSession | null>(null);
@@ -49,6 +51,11 @@ export default function AdminGate({
     setSession(null);
     setPassword('');
     setAuthError(message);
+  };
+
+  const handleLogout = () => {
+    resetLogin(null);
+    router.replace('/');
   };
 
   const handleLogin = async (event: React.FormEvent) => {
@@ -173,7 +180,7 @@ export default function AdminGate({
               Masuk sebagai {session.username}
             </span>
             <button
-              onClick={() => resetLogin(null)}
+              onClick={handleLogout}
               className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#3f5d43] shadow-sm transition hover:bg-[#eef4ea]"
             >
               Keluar

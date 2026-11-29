@@ -2,6 +2,7 @@
 
 import type { CalculatedCart, CustomerDebtList } from '@warung/shared';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Header from '@/components/Header';
@@ -346,6 +347,7 @@ function MismatchDialog({
 }
 
 export default function PosPage() {
+  const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState<PosSession | null>(null);
   const [username, setUsername] = useState('');
@@ -720,6 +722,7 @@ export default function PosPage() {
     setAuthError(null);
     setUsername('');
     setPassword('');
+    router.replace('/');
   };
 
   const handleAddProduct = (product: PosProduct) => {

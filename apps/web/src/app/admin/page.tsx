@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import AdminNav from '@/components/admin/AdminNav';
 import Header from '@/components/Header';
@@ -160,6 +161,7 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint?:
 }
 
 export default function AdminPage() {
+  const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
@@ -260,6 +262,7 @@ export default function AdminPage() {
     setAuthError(null);
     setUsername('');
     setPassword('');
+    router.replace('/');
   };
 
   if (!hydrated) {
