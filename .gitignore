@@ -65,6 +65,7 @@ secrets/
 .serviceaccount.json
 id_rsa*
 .gitleaks.toml.local
+*.bundle
 
 # ─── Editors ─────────────────────────────────────────────────────────────────
 .vscode/*
