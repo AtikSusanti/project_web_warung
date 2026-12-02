@@ -63,7 +63,7 @@ export default function Header() {
                 <path d="M12 22V12" />
               </svg>
             </span>
-            <span className="text-lg font-bold tracking-tight text-[#26332a]">Warung</span>
+            <span className="text-lg font-bold tracking-tight text-[#5b3a29]">Hoki Mart</span>
           </Link>
           <nav
             className={`flex items-center font-medium ${
