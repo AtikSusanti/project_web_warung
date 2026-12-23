@@ -783,6 +783,9 @@ describe('TransactionsService', () => {
       data: { status: 'CONVERTED', transactionId: 'tx-1' },
     });
     expect(idempotency.save).toHaveBeenCalled();
+    const [queryParts] = tx.$queryRaw.mock.calls[0] ?? [];
+    expect(String(queryParts?.join('?'))).toContain('WHERE "id" = ?::uuid');
+    expect(String(queryParts?.join('?'))).not.toContain('deletedAt');
   });
 
   it('mengembalikan replay konversi walau order sudah CONVERTED', async () => {

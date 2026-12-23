@@ -480,7 +480,7 @@ export class TransactionsService {
       >`
         SELECT "id", "orderNo", "status", "transactionId", "customerId"
         FROM "orders"
-        WHERE "id" = ${orderId}::uuid AND "deletedAt" IS NULL
+        WHERE "id" = ${orderId}::uuid
         FOR UPDATE
       `;
       const order = locked[0];

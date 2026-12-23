@@ -12,11 +12,6 @@ const LINKS = [
   { href: '/admin/categories', label: 'Kelola Kategori', adminOnly: true },
   { href: '/admin/customers', label: 'Pelanggan', adminOnly: true },
   { href: '/admin/receivables', label: 'Piutang', adminOnly: false },
-  { href: '/admin/reports', label: 'Laporan', adminOnly: true },
-  { href: '/admin/income-statement', label: 'Laba Rugi', adminOnly: true },
-  { href: '/admin/balance-sheet', label: 'Neraca', adminOnly: true },
-  { href: '/admin/cash-flow', label: 'Arus Kas', adminOnly: true },
-  { href: '/admin/hpp', label: 'HPP', adminOnly: true },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {

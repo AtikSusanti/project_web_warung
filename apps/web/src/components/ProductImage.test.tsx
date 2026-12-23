@@ -28,6 +28,31 @@ describe('ProductImage', () => {
     );
   });
 
+  it('menampilkan foto upload sebelum fallback gambar SKU', () => {
+    render(
+      <ProductImage
+        src="/uploads/products/11111111-2222-4333-8444-555555555555.jpg"
+        alt="Beras Pandan Wangi 5kg"
+        sku="SBK-001"
+      />,
+    );
+
+    expect(screen.getByAltText('Beras Pandan Wangi 5kg')).toHaveAttribute(
+      'src',
+      '/uploads/products/11111111-2222-4333-8444-555555555555.jpg',
+    );
+
+    act(() => {
+      screen
+        .getByAltText('Beras Pandan Wangi 5kg')
+        .dispatchEvent(new Event('error', { bubbles: true }));
+    });
+    expect(screen.getByAltText('Beras Pandan Wangi 5kg')).toHaveAttribute(
+      'src',
+      '/images/products/SBK-001.webp',
+    );
+  });
+
   it('menampilkan placeholder setelah semua sumber gambar gagal', () => {
     render(<ProductImage src="/gambar-rusak.webp" alt="Beras Pandan Wangi 5kg" sku="SBK-001" />);
 

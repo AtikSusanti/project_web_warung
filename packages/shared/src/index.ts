@@ -18,7 +18,6 @@ export * from './contracts/common.js';
 export * from './contracts/product.js';
 export * from './contracts/commerce.js';
 export * from './contracts/costing.js';
-export * from './contracts/fin-report.js';
 
 /** Versi kontrak. DINAJIKAN setiap ada perubahan yang breaking. */
 export const CONTRACT_VERSION = '1.0.0';

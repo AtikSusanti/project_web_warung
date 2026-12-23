@@ -416,8 +416,13 @@ export default function PosPage() {
     [],
   );
 
-  const fetchProducts = useCallback(async (): Promise<PosProduct[]> => {
-    const response = await fetch(`${API_BASE}/products`);
+  const fetchProducts = useCallback(async (token: string): Promise<PosProduct[]> => {
+    const response = await fetch(`${API_BASE}/products/pos`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(SESSION_EXPIRED);
+    }
     const json = await readJson<PosProduct[]>(response);
     if (!response.ok || !json?.success) {
       throw new Error(json?.error?.message ?? `Gagal memuat produk (HTTP ${response.status})`);
@@ -482,17 +487,22 @@ export default function PosPage() {
   }, []);
 
   const reloadProducts = useCallback(async () => {
+    if (!session) return;
     setProductsLoading(true);
     setProductsError(null);
     try {
-      const items = await fetchProducts();
+      const items = await fetchProducts(session.accessToken);
       setProducts(items.filter((product) => product.isActive));
     } catch (err) {
+      if (err instanceof Error && err.message === SESSION_EXPIRED) {
+        expireSession();
+        return;
+      }
       setProductsError(err instanceof Error ? err.message : 'Gagal memuat produk');
     } finally {
       setProductsLoading(false);
     }
-  }, [fetchProducts]);
+  }, [expireSession, fetchProducts, session]);
 
   const reloadSettings = useCallback(async () => {
     if (!session) return;
@@ -797,7 +807,8 @@ export default function PosPage() {
 
   const refreshCartForCheckout = useCallback(async (): Promise<RefreshedCart | null> => {
     if (!settings) throw new Error('Pengaturan toko belum dimuat.');
-    const items = await fetchProducts();
+    if (!session) throw new Error(SESSION_EXPIRED);
+    const items = await fetchProducts(session.accessToken);
     setProducts(items.filter((product) => product.isActive));
     const productMap = new Map(items.map((product) => [product.id, product]));
     const missing: string[] = [];
@@ -848,7 +859,7 @@ export default function PosPage() {
 
     setNotice(null);
     return { cart: updated, calculation: refreshed };
-  }, [cart, fetchProducts, settings]);
+  }, [cart, fetchProducts, session, settings]);
 
   const sendTransaction = useCallback(
     async (
@@ -932,7 +943,7 @@ export default function PosPage() {
       setMismatch(null);
       setError(null);
       setNotice(null);
-      void fetchProducts()
+      void fetchProducts(session.accessToken)
         .then((items) => setProducts(items.filter((product) => product.isActive)))
         .catch(() => undefined);
       void reloadCustomers();
@@ -1013,6 +1024,10 @@ export default function PosPage() {
         selectedCustomerId,
       );
     } catch (err) {
+      if (err instanceof Error && err.message === SESSION_EXPIRED) {
+        expireSession();
+        return;
+      }
       const message = err instanceof Error ? err.message : 'Gagal menyimpan transaksi.';
       setError(
         requestStarted
@@ -1442,11 +1457,6 @@ export default function PosPage() {
                         {formatRupiah(calculation.roundedTotal)}
                       </span>
                     </div>
-                    {settings?.taxInclusive && calculation.taxTotal > 0 && (
-                      <p className="text-right text-xs text-[#8a8f7d]">
-                        Termasuk pajak {formatRupiah(calculation.taxTotal)}
-                      </p>
-                    )}
                   </div>
                 )}
 

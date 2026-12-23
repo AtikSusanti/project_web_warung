@@ -225,8 +225,10 @@ export class OrdersService {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
 
-    const where: any = { deletedAt: null };
-    if (query.status && query.status !== 'all') where.status = query.status;
+    const where: Prisma.OrderWhereInput = {};
+    if (query.status && query.status !== 'all') {
+      where.status = query.status as Prisma.OrderWhereInput['status'];
+    }
     if (query.search) {
       where.OR = [
         { customerName: { contains: query.search, mode: 'insensitive' } },
@@ -235,9 +237,10 @@ export class OrdersService {
       ];
     }
     if (query.from || query.to) {
-      where.createdAt = {};
-      if (query.from) where.createdAt.gte = query.from;
-      if (query.to) where.createdAt.lte = query.to;
+      where.createdAt = {
+        ...(query.from ? { gte: query.from } : {}),
+        ...(query.to ? { lte: query.to } : {}),
+      };
     }
 
     const [total, orders] = await this.prisma.$transaction([

@@ -397,11 +397,6 @@ export default function AdminPage() {
               />
               <StatCard label="Jumlah Produk" value={dashboard.inventory.productCount.toLocaleString('id-ID')} hint="produk aktif" />
               <StatCard
-                label="Nilai Stok"
-                value={formatSen(dashboard.inventory.totalStockValue)}
-                hint="harga beli × stok aktif"
-              />
-              <StatCard
                 label="Stok Menipis / Habis"
                 value={`${dashboard.inventory.lowStockCount} / ${dashboard.inventory.outOfStockCount}`}
                 hint="menipis / habis"

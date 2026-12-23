@@ -16,31 +16,25 @@ Nama tampilan toko adalah **Hoki Mart**, sedangkan nama internal package dan seb
 - Login untuk admin dan kasir.
 - Pencarian dan filter produk, pengaturan jumlah barang, serta penghapusan item dari keranjang.
 - Perhitungan pajak dan pembulatan sesuai pengaturan toko.
-- Pembayaran tunai dan opsi DP dengan sisa tagihan dicatat sebagai utang pelanggan.
+- Pembayaran tunai dan opsi utang/DP pelanggan.
 - Struk transaksi, perlindungan transaksi ganda dengan idempotency key, dan pembaruan stok setelah transaksi.
 
 ### Pengelolaan admin
 - Dashboard berisi ringkasan penjualan, metode pembayaran, piutang, kondisi stok, produk terlaris, dan transaksi terbaru.
-- Pengelolaan produk, kategori, dan pelanggan.
+- Pengelolaan produk (termasuk upload gambar produk), kategori, dan pelanggan.
 - Pengelolaan stok: stok saat ini, batas minimum, riwayat pergerakan, penyesuaian stok, dan stok opname.
 - Daftar piutang pelanggan dengan status jatuh tempo, limit kredit, dan pagination.
-
-### Laporan
-- Laporan penjualan per periode dengan pengelompokan dan ekspor CSV.
-- Laporan HPP dan proses cutover HPP.
-- Laporan laba rugi tahap awal, neraca parsial, dan ringkasan arus kas dengan ekspor CSV.
+- Detail piutang per pelanggan: ringkasan aging, daftar invoice, riwayat pembayaran, serta pencatatan pembayaran sebagian atau pelunasan.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 | --- | --- |
-| Frontend | Next.js 15, React 19, Tailwind CSS, TanStack Query, Vitest |
+| Frontend | Next.js 15, React 19, Tailwind CSS, Vitest |
 | Backend | NestJS 11, Prisma 6, PostgreSQL, JWT, Swagger, Vitest |
 | Shared package | TypeScript, Zod |
 | Monorepo | pnpm workspace, Turborepo |
 | Autentikasi | JWT access token dan refresh token dengan rotasi |
-| Infrastruktur | nginx, Prometheus, dan skrip operasional di folder `infra` |
-| Cache/queue | Redis opsional |
 
 ## Struktur Folder
 
@@ -51,11 +45,9 @@ Nama tampilan toko adalah **Hoki Mart**, sedangkan nama internal package dan seb
 │  └─ web/                  Frontend Next.js untuk toko, POS, dan admin
 ├─ packages/
 │  └─ shared/               Kontrak, enum, util uang, dan generator pesan WhatsApp
-├─ infra/                   Konfigurasi nginx, Prometheus, dan skrip infrastruktur
-├─ docs/                    ADR, runbook, dan dokumen revisi blueprint
 ├─ scripts/
 │  └─ offline/              Skrip pendukung pengujian/operasional offline
-├─ .env.example             Template konfigurasi operasional/infrastruktur
+├─ .env.example             Template konfigurasi deployment (tidak wajib untuk backend lokal)
 ├─ Jalankan Web Warung.bat  Launcher Windows untuk backend dan frontend
 ├─ package.json             Script root dan dependency pengembangan
 ├─ pnpm-workspace.yaml      Definisi workspace pnpm
@@ -67,7 +59,6 @@ Nama tampilan toko adalah **Hoki Mart**, sedangkan nama internal package dan seb
 - Node.js `>=20.11.0`
 - pnpm `9.x` (proyek menggunakan `pnpm@9.15.0`)
 - PostgreSQL yang sudah berjalan
-- Redis hanya diperlukan jika ingin mengaktifkan fitur cache/rate limit berbasis Redis
 
 ## Instalasi
 
@@ -110,7 +101,7 @@ Jangan menuliskan password, token, atau nilai rahasia lain ke dalam README atau 
 
 ### Environment root
 
-File `.env.example` di root berisi template konfigurasi operasional yang lebih luas, seperti PostgreSQL, Redis, storage, WhatsApp, observability, dan backup. File ini bukan pengganti `apps/api/.env` untuk menjalankan backend. Backend membaca `apps/api/.env` dan `apps/api/.env.local`.
+File `.env.example` di root berisi template konfigurasi deployment yang lebih luas, termasuk entri layanan opsional yang belum dipakai aplikasi. File ini bukan pengganti `apps/api/.env` untuk menjalankan backend. Backend membaca `apps/api/.env` dan `apps/api/.env.local`.
 
 ## Persiapan Database
 
@@ -207,8 +198,6 @@ Jalankan perintah berikut dari folder utama proyek:
 
 ## Keterbatasan
 
-- Laporan laba rugi, neraca, dan arus kas masih dalam tahap pengembangan dan belum menjadi laporan akuntansi lengkap.
-- Halaman pengelolaan order di admin belum tersedia; pembuatan order dilakukan melalui checkout dan pengelolaan lanjutan tersedia melalui API.
-- Upload gambar produk langsung belum tersedia; form produk menggunakan URL gambar.
+- Halaman pengelolaan order di admin belum tersedia; pembuatan order dilakukan melalui API.
 - Dukungan offline PWA belum sepenuhnya tersedia.
-- Halaman detail piutang dan laporan umur piutang belum tersedia di UI; ringkasan piutang dan endpoint API terkait sudah tersedia.
+- Aplikasi belum menyediakan laporan keuangan formal seperti laba rugi, neraca, dan arus kas.

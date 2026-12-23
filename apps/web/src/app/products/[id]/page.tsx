@@ -8,39 +8,14 @@ import ProductImage from '@/components/ProductImage';
 type Product = {
   id: string;
   sku: string;
-  barcode: string | null;
   name: string;
-  slug: string;
   description: string | null;
-  categoryId: string;
-  priceBuy: number;
   priceSell: number;
-  priceWholesale: number | null;
   stockQty: number;
-  minStock: number;
-  wholesaleMinQty: number | null;
   unit: string;
   imageUrl: string | null;
-  isActive: boolean;
-  isFeatured: boolean;
-  isPublic: boolean;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
   category: {
-    id: string;
     name: string;
-    slug: string;
-    description: string | null;
-    parentId: string | null;
-    color: string;
-    imageUrl: string | null;
-    sortOrder: number;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-    deletedAt: string | null;
   } | null;
 };
 
@@ -56,14 +31,14 @@ function formatRupiah(value: string | number): string {
   return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
-function StockBadge({ stock, minStock }: { stock: number; minStock: number }) {
+function StockBadge({ stock }: { stock: number }) {
   if (stock <= 0)
     return (
       <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-sm font-medium text-red-700">
         Stok habis
       </span>
     );
-  if (stock <= minStock)
+  if (stock <= 10)
     return (
       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-medium text-amber-800">
         Stok menipis
@@ -84,7 +59,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   useEffect(() => {
     let cancelled = false;
 
-    params.then(({ id }) => {
+    void params.then(({ id }) => {
       fetch(`http://localhost:3000/api/v1/products/${id}`)
         .then((res) => {
           if (!res.ok)
@@ -172,16 +147,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const {
     name,
     sku,
-    barcode,
     description,
-    priceBuy,
     priceSell,
-    priceWholesale,
     stockQty,
-    minStock,
     unit,
-    wholesaleMinQty,
-    isActive,
     imageUrl,
     category,
   } = product;
@@ -203,7 +172,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <div className="mt-8 grid md:grid-cols-2 gap-8">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#b9cdb4] via-[#9dba9e] to-[#7fa083]">
             <ProductImage
-              src={product.imageUrl}
+              src={imageUrl}
               alt={name}
               className="h-full w-full"
               category={categoryName}
@@ -221,35 +190,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <span className="rounded-full bg-[#eef4ea] px-3 py-1 text-sm font-semibold uppercase tracking-wide text-[#5c7a5f]">
                 {categoryName}
               </span>
-              {!product.isActive && (
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600">
-                  Tidak aktif
-                </span>
-              )}
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-[#26332a]">{name}</h1>
-            <p className="text-sm text-[#8a8f7d]">
-              SKU: {sku} {barcode && `· Barcode: ${barcode}`}
-            </p>
+            <p className="text-sm text-[#8a8f7d]">SKU: {sku}</p>
 
             <div className="flex items-baseline gap-3">
               <p className="text-3xl font-bold text-[#3f5d43]">{formatRupiah(priceSell)}</p>
-              {product.priceWholesale && product.wholesaleMinQty && (
-                <span className="self-end rounded-full bg-[#eef4ea] px-3 py-1 text-sm font-medium text-[#5c7a5f]">
-                  Harga grosir: {formatRupiah(product.priceWholesale)} (min.{' '}
-                  {product.wholesaleMinQty} {unit})
-                </span>
-              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <StockBadge stock={stockQty} minStock={minStock} />
+              <StockBadge stock={stockQty} />
               <span className="rounded-full bg-[#eef4ea] px-3 py-1 text-sm font-medium text-[#5c7a5f]">
                 Stok: {stockQty.toLocaleString('id-ID')} {unit}
-              </span>
-              <span className="rounded-full bg-[#eef4ea] px-3 py-1 text-sm font-medium text-[#5c7a5f]">
-                Minimal stok: {minStock} {unit}
               </span>
             </div>
 
@@ -261,22 +214,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             )}
 
             <dl className="grid grid-cols-2 gap-2 text-sm text-[#8a8f7d] border-t border-[#e6ddc8] pt-4">
-              <dt>Harga beli</dt>
-              <dd className="text-[#26332a] font-medium">{formatRupiah(priceBuy)}</dd>
               <dt>Satuan</dt>
               <dd className="text-[#26332a] font-medium">{unit}</dd>
-              <dt>Batas stok minimal</dt>
-              <dd className="text-[#26332a] font-medium">
-                {minStock} {unit}
-              </dd>
-              {wholesaleMinQty && (
-                <>
-                  <dt>Min. pembelian grosir</dt>
-                  <dd className="text-[#26332a] font-medium">
-                    {wholesaleMinQty} {unit}
-                  </dd>
-                </>
-              )}
             </dl>
 
             <div className="mt-6 flex gap-3">

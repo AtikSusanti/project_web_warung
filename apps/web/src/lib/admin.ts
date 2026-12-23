@@ -16,6 +16,23 @@ export const PRODUCT_UNITS = [
   'RID',
 ] as const;
 
+export const PRODUCT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const PRODUCT_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
+
+export type UploadedProductImage = {
+  filename: string;
+  imageUrl: string;
+};
+
+export function validateProductImageFile(file: File): string | null {
+  if (!PRODUCT_IMAGE_ACCEPT.split(',').includes(file.type)) {
+    return 'Format gambar harus JPG, PNG, atau WebP';
+  }
+  if (file.size <= 0) return 'File gambar kosong';
+  if (file.size > PRODUCT_IMAGE_MAX_BYTES) return 'Ukuran gambar maksimal 5 MB';
+  return null;
+}
+
 export const CATEGORY_COLOR_OPTIONS = [
   { value: 'DEFAULT', label: 'Netral', badge: 'bg-stone-100 text-stone-700' },
   { value: 'RED', label: 'Merah', badge: 'bg-red-100 text-red-700' },
@@ -255,7 +272,8 @@ async function requestAdminEnvelope<T>(
   init: RequestInit = {},
 ): Promise<AdminResponse<T>> {
   const headers = new Headers(init.headers);
-  if (init.body !== undefined && !headers.has('Content-Type')) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  if (init.body !== undefined && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   headers.set('Authorization', `Bearer ${session.accessToken}`);
@@ -297,6 +315,84 @@ export async function adminRequest<T>(
 ): Promise<T> {
   const json = await requestAdminEnvelope<T>(session, path, init);
   return json.data as T;
+}
+
+export async function uploadProductImage(
+  session: AdminSession,
+  file: File,
+): Promise<UploadedProductImage> {
+  const validationError = validateProductImageFile(file);
+  if (validationError) {
+    throw new AdminApiError(validationError, 400, 'INVALID_IMAGE');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+  const data = await adminRequest<Partial<UploadedProductImage> | null>(
+    session,
+    '/products/upload-image',
+    {
+      method: 'POST',
+      body: formData,
+    },
+  );
+  if (
+    !data ||
+    typeof data.filename !== 'string' ||
+    typeof data.imageUrl !== 'string' ||
+    !data.filename ||
+    !data.imageUrl
+  ) {
+    throw new AdminApiError('Respons upload gambar tidak valid', 500, 'INVALID_RESPONSE');
+  }
+  return { filename: data.filename, imageUrl: data.imageUrl };
+}
+
+export async function deleteUploadedProductImage(
+  session: AdminSession,
+  filename: string,
+): Promise<void> {
+  await adminRequest<null>(
+    session,
+    `/products/upload-image/${encodeURIComponent(filename)}`,
+    { method: 'DELETE' },
+  );
+}
+
+export type SaveAdminProductWithImageInput = {
+  session: AdminSession;
+  productId?: string | null;
+  payload: ProductPayload;
+  imageFile?: File | null;
+};
+
+export async function saveAdminProductWithImage({
+  session,
+  productId,
+  payload,
+  imageFile,
+}: SaveAdminProductWithImageInput): Promise<AdminProduct> {
+  let uploaded: UploadedProductImage | null = null;
+  try {
+    let nextPayload = payload;
+    if (imageFile) {
+      uploaded = await uploadProductImage(session, imageFile);
+      nextPayload = { ...payload, imageUrl: uploaded.imageUrl };
+    }
+    return await adminRequest<AdminProduct>(
+      session,
+      productId ? `/products/${productId}` : '/products',
+      {
+        method: productId ? 'PATCH' : 'POST',
+        body: JSON.stringify(nextPayload),
+      },
+    );
+  } catch (error) {
+    if (uploaded) {
+      await deleteUploadedProductImage(session, uploaded.filename).catch(() => undefined);
+    }
+    throw error;
+  }
 }
 
 export async function adminPageRequest<T>(

@@ -5,16 +5,24 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from '@/components/Header';
 import ProductCard, { type ProductCardProps } from '@/components/ProductCard';
 
-type Product = ProductCardProps & {
-  isActive: boolean;
-  isPublic: boolean;
-  category: { name: string } | null;
+type ApiProduct = {
+  id: string;
+  sku: string;
+  name: string;
+  priceSell: number;
   stockQty: number;
+  unit: string;
+  imageUrl: string | null;
+  category: { name: string } | null;
+};
+
+type Product = ProductCardProps & {
+  category: string;
 };
 
 type ProductsResponse = {
   success: boolean;
-  data: Product[];
+  data: ApiProduct[];
   error: unknown;
 };
 
@@ -37,10 +45,15 @@ export default function ProductsPage() {
       .then((json) => {
         if (cancelled) return;
         if (!json.success) throw new Error('Gagal memuat produk dari server');
-        const items: Product[] = (json.data ?? []).map((p: any) => ({
-          ...p,
+        const items: Product[] = (json.data ?? []).map((p) => ({
+          id: p.id,
+          sku: p.sku,
+          name: p.name,
           price: p.priceSell,
           stock: p.stockQty,
+          unit: p.unit,
+          category: p.category?.name ?? 'Tanpa Kategori',
+          imageUrl: p.imageUrl,
         }));
         setProducts(items);
       })
@@ -58,7 +71,7 @@ export default function ProductsPage() {
   }, []);
 
   const categories = useMemo(
-    () => Array.from(new Set(products.map((p) => p.category?.name).filter(Boolean))),
+    () => Array.from(new Set(products.map((p) => p.category))),
     [products],
   );
 
@@ -68,7 +81,7 @@ export default function ProductsPage() {
       const q = query.trim().toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q));
     }
-    if (category !== 'all') list = list.filter((p) => p.category?.name === category);
+    if (category !== 'all') list = list.filter((p) => p.category === category);
     if (sort === 'price-asc') list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
     else if (sort === 'price-desc')
       list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
@@ -1031,7 +1044,7 @@ export default function ProductsPage() {
 
         {loading && (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {[...Array(8)].map((_, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
                 className="animate-pulse overflow-hidden rounded-2xl border border-[#e6ddc8] bg-white"
@@ -1076,7 +1089,7 @@ export default function ProductsPage() {
                 price={p.price}
                 stock={p.stock}
                 unit={p.unit}
-                category={p.category?.name ?? 'Tanpa Kategori'}
+                category={p.category}
                 imageUrl={p.imageUrl}
                 sku={p.sku}
               />

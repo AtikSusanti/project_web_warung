@@ -1,21 +1,25 @@
 'use client';
 
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AdminGate from '@/components/admin/AdminGate';
+import ProductImage from '@/components/ProductImage';
 import {
   type AdminCategory,
   type AdminProduct,
-  type AdminSession,
   adminRequest,
+  type AdminSession,
   CATEGORY_COLOR_OPTIONS,
   createEmptyProductForm,
   isAdminAuthError,
+  PRODUCT_IMAGE_ACCEPT,
   PRODUCT_UNITS,
   type ProductFormState,
   productFormToPayload,
   productToForm,
+  saveAdminProductWithImage,
   validateProductForm,
+  validateProductImageFile,
 } from '@/lib/admin';
 import { formatRupiah } from '@/lib/pos';
 
@@ -68,8 +72,21 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   const [form, setForm] = useState<ProductFormState>(createEmptyProductForm);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
 
   const handleError = useCallback(
     (err: unknown) => {
@@ -87,7 +104,7 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
     setError(null);
     try {
       const [nextProducts, nextCategories] = await Promise.all([
-        adminRequest<AdminProduct[]>(session, '/products'),
+        adminRequest<AdminProduct[]>(session, '/products/manage'),
         adminRequest<AdminCategory[]>(session, '/categories'),
       ]);
       setProducts(nextProducts);
@@ -120,6 +137,7 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
   const openCreate = () => {
     setEditing(null);
     setForm(createEmptyProductForm());
+    setImageFile(null);
     setFormErrors({});
     setEditorOpen(true);
   };
@@ -127,6 +145,7 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
   const openEdit = (product: AdminProduct) => {
     setEditing(product);
     setForm(productToForm(product));
+    setImageFile(null);
     setFormErrors({});
     setEditorOpen(true);
   };
@@ -135,7 +154,35 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
     if (saving) return;
     setEditorOpen(false);
     setEditing(null);
+    setImageFile(null);
     setFormErrors({});
+  };
+
+  const clearSelectedImage = () => {
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = '';
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    setFormErrors((current) => {
+      if (!current.imageUrl) return current;
+      const next = { ...current };
+      delete next.imageUrl;
+      return next;
+    });
+    if (!file) {
+      setImageFile(null);
+      return;
+    }
+    const validationError = validateProductImageFile(file);
+    if (validationError) {
+      setImageFile(null);
+      event.target.value = '';
+      setFormErrors((current) => ({ ...current, imageUrl: validationError }));
+      return;
+    }
+    setImageFile(file);
   };
 
   const updateField = <K extends keyof ProductFormState>(key: K, value: ProductFormState[K]) => {
@@ -161,14 +208,13 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
     setError(null);
     try {
       const payload = productFormToPayload(form);
-      await adminRequest<AdminProduct>(
+      await saveAdminProductWithImage({
         session,
-        editing ? `/products/${editing.id}` : '/products',
-        {
-          method: editing ? 'PATCH' : 'POST',
-          body: JSON.stringify(payload),
-        },
-      );
+        productId: editing?.id ?? null,
+        payload,
+        imageFile,
+      });
+      setImageFile(null);
       setEditorOpen(false);
       setEditing(null);
       setNotice(editing ? 'Produk berhasil diperbarui.' : 'Produk berhasil ditambahkan.');
@@ -268,7 +314,6 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
                   <th className="px-4 py-3 font-medium">Produk</th>
                   <th className="px-4 py-3 font-medium">Kategori</th>
                   <th className="px-4 py-3 font-medium">Harga Beli</th>
-                  <th className="px-4 py-3 font-medium">HPP Rata-rata</th>
                   <th className="px-4 py-3 font-medium">Harga Jual</th>
                   <th className="px-4 py-3 font-medium">Stok</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -297,9 +342,6 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
                       )}
                     </td>
                     <td className="px-4 py-3 text-[#26332a]">{formatRupiah(product.priceBuy)}</td>
-                    <td className="px-4 py-3 text-[#26332a]">
-                      {product.averageCost == null ? '—' : formatRupiah(product.averageCost)}
-                    </td>
                     <td className="px-4 py-3 font-medium text-[#26332a]">
                       {formatRupiah(product.priceSell)}
                     </td>
@@ -414,15 +456,6 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
                     maxLength={64}
                   />
                 </Field>
-                <Field label="Barcode" htmlFor="product-barcode" error={formErrors.barcode}>
-                  <input
-                    id="product-barcode"
-                    value={form.barcode}
-                    onChange={(event) => updateField('barcode', event.target.value)}
-                    className={inputClass}
-                    maxLength={13}
-                  />
-                </Field>
                 <Field label="Kategori" htmlFor="product-category">
                   <select
                     id="product-category"
@@ -523,14 +556,57 @@ function ProductsContent({ session, expireSession }: ProductsContentProps) {
                   />
                 </Field>
                 <div className="sm:col-span-2">
-                  <Field label="URL gambar" htmlFor="product-image" hint="Tempel URL gambar produk. Upload file belum tersedia di API.">
-                    <input
-                      id="product-image"
-                      value={form.imageUrl}
-                      onChange={(event) => updateField('imageUrl', event.target.value)}
-                      className={inputClass}
-                      placeholder="https://..."
-                    />
+                  <Field
+                    label="Foto produk"
+                    htmlFor="product-image"
+                    error={formErrors.imageUrl}
+                    hint="Format JPG, PNG, atau WebP, maksimal 5 MB."
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-[#e6ddc8] bg-[#faf6ee]">
+                        {imagePreviewUrl ? (
+                          <img
+                            src={imagePreviewUrl}
+                            alt="Preview foto produk"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <ProductImage
+                            src={form.imageUrl || null}
+                            alt={form.name || 'Produk'}
+                            sku={form.sku}
+                            className="h-full w-full"
+                          />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <input
+                          ref={imageInputRef}
+                          id="product-image"
+                          type="file"
+                          accept={PRODUCT_IMAGE_ACCEPT}
+                          onChange={handleImageChange}
+                          className="block w-full rounded-xl border border-[#e6ddc8] bg-[#faf6ee] px-3 py-2 text-sm text-[#26332a] file:mr-3 file:rounded-lg file:border-0 file:bg-[#5c7a5f] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#4c6b4f]"
+                        />
+                        {imageFile && (
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5c6b58]">
+                            <span className="truncate">Dipilih: {imageFile.name}</span>
+                            <button
+                              type="button"
+                              onClick={clearSelectedImage}
+                              className="rounded-lg border border-[#e6ddc8] px-2 py-1 font-medium text-[#5c6b58] transition hover:bg-[#faf6ee]"
+                            >
+                              Batalkan pilihan
+                            </button>
+                          </div>
+                        )}
+                        {!imageFile && form.imageUrl && (
+                          <p className="text-xs text-[#8a8f7d]">
+                            Biarkan kosong untuk tetap memakai foto lama.
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </Field>
                 </div>
                 <div className="sm:col-span-2">

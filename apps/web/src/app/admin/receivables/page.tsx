@@ -104,14 +104,6 @@ function ReceivablesContent({ session, expireSession }: ReceivablesContentProps)
             Ringkasan di bawah hanya menghitung pelanggan pada halaman ini.
           </p>
         </div>
-        {session.role === 'ADMIN' && (
-          <Link
-            href="/admin/receivables/aging"
-            className="rounded-xl bg-[#5c7a5f] px-5 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#4c6b4f]"
-          >
-            Laporan Umur Piutang
-          </Link>
-        )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

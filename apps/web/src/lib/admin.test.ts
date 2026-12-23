@@ -17,12 +17,17 @@ import {
   isAdminAuthError,
   loadAdminSession,
   loginAdmin,
+  PRODUCT_IMAGE_MAX_BYTES,
+  type ProductPayload,
   productFormToPayload,
   productToForm,
   RECEIVABLE_ROLES,
+  saveAdminProductWithImage,
+  uploadProductImage,
   validateCategoryForm,
   validateCustomerForm,
   validateProductForm,
+  validateProductImageFile,
 } from './admin';
 
 describe('validateProductForm', () => {
@@ -387,5 +392,180 @@ describe('adminPageRequest', () => {
     await expect(adminPageRequest(session, '/debts/customers')).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
+  });
+});
+
+describe('upload foto produk admin', () => {
+  const session: AdminSession = {
+    accessToken: 'token-admin',
+    refreshToken: 'refresh',
+    role: 'ADMIN',
+    username: 'admin',
+  };
+  const uploadedFilename = '11111111-2222-4333-8444-555555555555.jpg';
+  const uploadedImageUrl = `/uploads/products/${uploadedFilename}`;
+  const oldImageUrl = '/images/products/indomie.webp';
+  const payload: ProductPayload = {
+    name: 'Indomie',
+    barcode: null,
+    description: null,
+    categoryId: null,
+    priceBuy: 300_000,
+    priceSell: 350_000,
+    stock: 3,
+    minStock: 1,
+    unit: 'PCS',
+    imageUrl: oldImageUrl,
+    wholesaleMinQty: null,
+    isActive: true,
+    isPublic: true,
+    isFeatured: false,
+  };
+
+  function response(data: unknown, status = 200) {
+    return {
+      status,
+      ok: status >= 200 && status < 300,
+      text: () =>
+        Promise.resolve(
+          JSON.stringify({
+            success: status >= 200 && status < 300,
+            data: status >= 200 && status < 300 ? data : null,
+            error:
+              status >= 200 && status < 300
+                ? null
+                : { message: 'Gagal menyimpan produk', code: 'BAD_REQUEST' },
+          }),
+        ),
+    };
+  }
+
+  function imageFile(name = 'foto.jpg', type = 'image/jpeg', size = 10) {
+    return new File([new Uint8Array(size)], name, { type });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('memvalidasi tipe, ukuran kosong, dan batas 5 MB sebelum upload', () => {
+    expect(validateProductImageFile(imageFile('foto.txt', 'text/plain'))).toBe(
+      'Format gambar harus JPG, PNG, atau WebP',
+    );
+    expect(validateProductImageFile(imageFile('kosong.jpg', 'image/jpeg', 0))).toBe(
+      'File gambar kosong',
+    );
+    expect(
+      validateProductImageFile(
+        imageFile('besar.jpg', 'image/jpeg', PRODUCT_IMAGE_MAX_BYTES + 1),
+      ),
+    ).toBe('Ukuran gambar maksimal 5 MB');
+    expect(validateProductImageFile(imageFile('foto.webp', 'image/webp'))).toBeNull();
+  });
+
+  it('mengunggah gambar sebagai multipart tanpa Content-Type JSON', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      response({ filename: uploadedFilename, imageUrl: uploadedImageUrl }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await uploadProductImage(session, imageFile('foto produk.jpg'));
+
+    expect(result).toEqual({ filename: uploadedFilename, imageUrl: uploadedImageUrl });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3000/api/v1/products/upload-image');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBeInstanceOf(FormData);
+    const headers = new Headers(init.headers);
+    expect(headers.has('Content-Type')).toBe(false);
+    expect(headers.get('Authorization')).toBe('Bearer token-admin');
+    const uploaded = (init.body as FormData).get('file');
+    expect(uploaded).toBeInstanceOf(File);
+    expect((uploaded as File).name).toBe('foto produk.jpg');
+  });
+
+  it('menyimpan produk dengan imageUrl hasil upload gambar baru', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(response({ filename: uploadedFilename, imageUrl: uploadedImageUrl }))
+      .mockResolvedValueOnce(response({ id: 'product-1' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await saveAdminProductWithImage({
+      session,
+      productId: 'product-1',
+      payload,
+      imageFile: imageFile(),
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [productUrl, productInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(productUrl).toBe('http://localhost:3000/api/v1/products/product-1');
+    expect(productInit.method).toBe('PATCH');
+    expect(JSON.parse(String(productInit.body))).toMatchObject({ imageUrl: uploadedImageUrl });
+    expect(new Headers(productInit.headers).get('Content-Type')).toBe('application/json');
+  });
+
+  it('mempertahankan imageUrl produk lama jika tidak memilih foto baru', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response({ id: 'product-1' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await saveAdminProductWithImage({
+      session,
+      productId: 'product-1',
+      payload,
+      imageFile: null,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3000/api/v1/products/product-1');
+    expect(JSON.parse(String(init.body))).toMatchObject({ imageUrl: oldImageUrl });
+  });
+
+  it('menghapus file upload baru jika penyimpanan produk gagal', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(response({ filename: uploadedFilename, imageUrl: uploadedImageUrl }))
+      .mockResolvedValueOnce(response(null, 400))
+      .mockResolvedValueOnce(response(null));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      saveAdminProductWithImage({
+        session,
+        productId: 'product-1',
+        payload,
+        imageFile: imageFile(),
+      }),
+    ).rejects.toMatchObject({ status: 400, message: 'Gagal menyimpan produk' });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const [deleteUrl, deleteInit] = fetchMock.mock.calls[2] as [string, RequestInit];
+    expect(deleteUrl).toBe(
+      `http://localhost:3000/api/v1/products/upload-image/${uploadedFilename}`,
+    );
+    expect(deleteInit.method).toBe('DELETE');
+    expect(deleteUrl).not.toContain('indomie.webp');
+  });
+
+  it('tetap mengembalikan error simpan produk walau pembersihan file gagal', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(response({ filename: uploadedFilename, imageUrl: uploadedImageUrl }))
+      .mockResolvedValueOnce(response(null, 400))
+      .mockRejectedValueOnce(new Error('Jaringan putus'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      saveAdminProductWithImage({
+        session,
+        productId: null,
+        payload,
+        imageFile: imageFile(),
+      }),
+    ).rejects.toMatchObject({ status: 400, message: 'Gagal menyimpan produk' });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

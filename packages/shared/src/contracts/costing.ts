@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { optionalTextSchema, senSchema, uuidSchema } from './common.js';
 
 /**
- * Kontrak cutover HPP dan laporan HPP.
+ * Kontrak cutover HPP.
  *
  * Semua nilai uang di kontrak ini dalam SEN. Konversi ke rupiah dilakukan di
  * service layer saat menulis kolom Decimal(14,2).
@@ -64,46 +64,3 @@ export const inventoryCutoverPreviewSchema = inventoryCutoverStatusSchema.extend
   products: z.array(inventoryCutoverProductSchema),
 });
 export type InventoryCutoverPreview = z.infer<typeof inventoryCutoverPreviewSchema>;
-
-export const hppGroupBySchema = z.enum(['day', 'product', 'category']);
-export type HppGroupBy = z.infer<typeof hppGroupBySchema>;
-
-export const hppReportQuerySchema = z.object({
-  from: z.coerce.date(),
-  to: z.coerce.date(),
-  groupBy: hppGroupBySchema.default('product'),
-});
-export type HppReportQuery = z.infer<typeof hppReportQuerySchema>;
-
-export const hppReportRowSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  revenue: senSchema,
-  hppTotal: senSchema,
-  grossProfit: senSchema,
-  itemQty: z.number().int(),
-  transactionCount: z.number().int(),
-  missingCostRevenue: senSchema,
-  missingCostItemQty: z.number().int(),
-});
-export type HppReportRow = z.infer<typeof hppReportRowSchema>;
-
-export const hppReportSchema = z.object({
-  from: z.string().datetime(),
-  to: z.string().datetime(),
-  groupBy: hppGroupBySchema,
-  costingActive: z.boolean(),
-  summary: z.object({
-    revenue: senSchema,
-    hppTotal: senSchema,
-    grossProfit: senSchema,
-    /** Laba kotor / omzet x 10.000. NULL bila omzet nol. */
-    marginBps: z.number().int().nullable(),
-    itemQty: z.number().int(),
-    transactionCount: z.number().int(),
-    missingCostRevenue: senSchema,
-    missingCostItemQty: z.number().int(),
-  }),
-  rows: z.array(hppReportRowSchema),
-});
-export type HppReportDto = z.infer<typeof hppReportSchema>;

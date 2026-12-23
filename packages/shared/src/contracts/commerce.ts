@@ -5,7 +5,6 @@ import {
   nameSchema,
   optionalTextSchema,
   paginated,
-  paginationMetaSchema,
   phoneSchema,
   senSchema,
   shortTextSchema,
@@ -569,7 +568,7 @@ export const sendDebtReminderInputSchema = z.object({
 });
 export type SendDebtReminderInput = z.infer<typeof sendDebtReminderInputSchema>;
 
-// ─── Laporan ringkas (Phase 1) ───────────────────────────────────────────────
+// ─── Dashboard ringkas (Phase 1) ────────────────────────────────────────────
 
 export const dashboardQuerySchema = z.object({
   from: z.coerce.date().optional(),
@@ -614,46 +613,3 @@ export const dashboardSchema = z.object({
   recentTransactions: z.array(transactionListItemSchema),
 });
 export type DashboardDto = z.infer<typeof dashboardSchema>;
-
-/**
- * Laporan penjualan periode (Phase 1).
- *
- * PENTING: ini BUKAN laporan keuangan SAK EMKM. Ini rekap penjualan dari
- * `transactions`. Neraca, laba rugi, dan arus kas butuh Phase 3 (double-entry).
- * Jangan beri label "laporan keuangan" pada angka di sini — itu menyesatkan
- * untuk keputusan bisnis dan berisiko untuk keperluan pajak.
- */
-export const salesReportQuerySchema = z.object({
-  from: z.coerce.date(),
-  to: z.coerce.date(),
-  groupBy: z.enum(['day', 'week', 'month', 'category', 'product', 'paymentMethod']).default('day'),
-});
-export type SalesReportQuery = z.infer<typeof salesReportQuerySchema>;
-
-export const salesReportSchema = z.object({
-  from: z.string().datetime(),
-  to: z.string().datetime(),
-  groupBy: z.string(),
-  summary: z.object({
-    grossTotal: senSchema,
-    discountTotal: senSchema,
-    netTotal: senSchema,
-    taxTotal: senSchema,
-    transactionCount: z.number().int(),
-    itemCount: z.number().int(),
-    averageBasket: senSchema,
-  }),
-  rows: z.array(
-    z.object({
-      key: z.string(),
-      label: z.string(),
-      total: senSchema,
-      transactionCount: z.number().int(),
-      itemCount: z.number().int(),
-    }),
-  ),
-  meta: paginationMetaSchema.optional(),
-});
-export type SalesReportDto = z.infer<typeof salesReportSchema>;
-
-export const exportFormatSchema = z.enum(['csv', 'xlsx', 'json']);

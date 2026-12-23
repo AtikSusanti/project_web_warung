@@ -11,10 +11,10 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import AdminGate from '@/components/admin/AdminGate';
 import {
-  type AdminProduct,
-  type AdminSession,
   adminPageRequest,
+  type AdminProduct,
   adminRequest,
+  type AdminSession,
   isAdminAuthError,
 } from '@/lib/admin';
 import { formatDateTime } from '@/lib/pos';
@@ -31,10 +31,10 @@ import {
   STOCK_OUT_TYPES,
   type StockAdjustmentDirection,
   type StockAdjustmentFormState,
-  type StockOpnameFormState,
-  type StockStatus,
   stockAdjustmentFormToPayload,
+  type StockOpnameFormState,
   stockOpnameFormToPayload,
+  type StockStatus,
   validateStockAdjustmentForm,
   validateStockOpnameForm,
 } from '@/lib/stock';
@@ -139,7 +139,7 @@ function StockContent({ session, expireSession }: StockContentProps) {
     setProductsLoading(true);
     setError(null);
     try {
-      const nextProducts = await adminRequest<AdminProduct[]>(session, '/products');
+      const nextProducts = await adminRequest<AdminProduct[]>(session, '/products/manage');
       setProducts(nextProducts);
     } catch (err) {
       handleError(err);
